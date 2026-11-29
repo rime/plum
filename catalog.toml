@@ -1,0 +1,164 @@
+# 東風破 /plum/ 官方配方名錄 (供 rime-plum / rime-cli 讀取)
+# 可在 ~/.rime/config.toml 中加入 `catalogs = ["rime/plum"]` 啓用遠端名錄同步,
+# 或直接通過 `rime install rime/plum:preset` / `rime/plum:extra` 等引用子配方.
+
+[recipes.preset]
+name = "預設基礎配方集"
+description = "包含默認配置, 八股文與常用基礎輸入方案"
+dependencies = [
+  "prelude",
+  "essay",
+  "luna-pinyin",
+  "bopomofo",
+  "cangjie",
+  "quick",
+  "stroke",
+  "terra-pinyin",
+]
+
+[recipes.extra]
+name = "擴展配方集"
+description = "包含方言, 形碼, 雙拼, 繪文字等擴展輸入方案"
+dependencies = [
+  "array",
+  "cantonese",
+  "combo-pinyin",
+  "double-pinyin",
+  "emoji",
+  "ipa",
+  "jyutping",
+  "middle-chinese",
+  "pinyin-simp",
+  "scj",
+  "soutzoe",
+  "stenotype",
+  "wubi",
+  "wugniu",
+]
+
+[recipes.all]
+name = "全量官方配方集"
+description = "同時包含預設配方集與擴展配方集"
+dependencies = [":preset", ":extra"]
+
+[recipes.prelude]
+name = "默認基礎配置"
+source = "rime/rime-prelude"
+
+[recipes.essay]
+name = "八股文詞庫"
+source = "rime/rime-essay"
+
+[recipes.luna-pinyin]
+name = "朙月拼音"
+source = "rime/rime-luna-pinyin"
+dependencies = ["prelude", "essay"]
+
+[recipes.terra-pinyin]
+name = "地球拼音"
+source = "rime/rime-terra-pinyin"
+dependencies = ["prelude", "essay"]
+
+[recipes.bopomofo]
+name = "注音"
+source = "rime/rime-bopomofo"
+dependencies = ["prelude", "essay", "terra-pinyin"]
+
+[recipes.cangjie]
+name = "倉頡五代"
+source = "rime/rime-cangjie"
+dependencies = ["prelude", "essay"]
+
+[recipes.quick]
+name = "速成"
+source = "rime/rime-quick"
+dependencies = ["prelude", "essay", "cangjie"]
+
+[recipes.stroke]
+name = "五筆畫"
+source = "rime/rime-stroke"
+dependencies = ["prelude"]
+
+[recipes.array]
+name = "行列三十"
+source = "rime/rime-array"
+dependencies = ["prelude"]
+
+[recipes.cantonese]
+name = "粵語拼音"
+source = "rime/rime-cantonese"
+dependencies = ["prelude"]
+
+[recipes.combo-pinyin]
+name = "宮保拼音"
+source = "rime/rime-combo-pinyin"
+dependencies = ["prelude", "essay", "luna-pinyin"]
+
+[recipes.double-pinyin]
+name = "雙拼"
+source = "rime/rime-double-pinyin"
+dependencies = ["prelude", "essay", "luna-pinyin"]
+
+[recipes.emoji]
+name = "繪文字"
+source = "rime/rime-emoji"
+
+[recipes.ipa]
+name = "國際音標"
+source = "rime/rime-ipa"
+dependencies = ["prelude"]
+
+[recipes.jyutping]
+name = "粵拼"
+source = "rime/rime-jyutping"
+dependencies = ["prelude"]
+
+[recipes.middle-chinese]
+name = "中古漢語拼音"
+source = "rime/rime-middle-chinese"
+dependencies = ["prelude"]
+
+[recipes.pinyin-simp]
+name = "袖珍簡化字拼音"
+source = "rime/rime-pinyin-simp"
+dependencies = ["prelude"]
+
+[recipes.scj]
+name = "快速倉頡"
+source = "rime/rime-scj"
+dependencies = ["prelude", "essay"]
+
+[recipes.soutzoe]
+name = "蘇州吳語"
+source = "rime/rime-soutzoe"
+dependencies = ["prelude"]
+
+[recipes.stenotype]
+name = "打字速記"
+source = "rime/rime-stenotype"
+dependencies = ["prelude"]
+
+[recipes.wubi]
+name = "五筆字型"
+source = "rime/rime-wubi"
+dependencies = ["prelude"]
+
+[recipes.wugniu]
+name = "上海吳語"
+source = "rime/rime-wugniu"
+dependencies = ["prelude"]
+
+[recipes.octagram]
+name = "八股文語言模型"
+description = "爲輸入方案掛載八股文語法模型 (支持 hant / hans)"
+dependencies = [
+  "lotem/rime-octagram-data",
+  "lotem/rime-octagram-data@{variant}",
+]
+
+[recipes.octagram.params]
+schema = { required = true, description = "目標輸入方案標識" }
+variant = { default = "hant", values = ["hant", "hans"], description = "字形變體" }
+
+[[recipes.octagram.steps]]
+patch = { config = "{schema}", key = "grammar", value = "{__include: grammar:/{variant}}" }
