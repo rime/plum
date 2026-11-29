@@ -2,20 +2,187 @@
 
 setlocal enabledelayedexpansion
 
-title Rime package installer
+title Rime package installer (/plum/ 2.0)
 
-set root_dir=%~dp0
-set PATH=%root_dir%;%PATH%
+set "root_dir=%~dp0"
+set "PATH=%root_dir%;%PATH%"
 
-set config_file=%~dp0\rime-install-config.bat
+set "config_file=%~dp0rime-install-config.bat"
 if exist "%config_file%" call "%config_file%"
 
-if not defined rime_dir set rime_dir=%APPDATA%\Rime
-if not defined download_cache_dir set download_cache_dir=%TEMP%
+if not defined RIME_WORKSPACE set "RIME_WORKSPACE=%USERPROFILE%\.rime"
+if not defined RIME_BIN_DIR set "RIME_BIN_DIR=%RIME_WORKSPACE%\bin"
+if not defined RIME_CLI_REPO set "RIME_CLI_REPO=lotem/rime-cli"
+if not defined RIME_CLI_VERSION set "RIME_CLI_VERSION=latest"
+set "RIME_EXE=%RIME_BIN_DIR%\rime.exe"
+
+if "%use_plum_v1%" == "1" goto legacy_v1
+if "%plum_legacy%" == "1" goto legacy_v1
+
+rem 0 arguments: install or update rime-cli and leave PATH ready in this terminal
+if "%~1" == "" (
+  call :install_rime_cli
+  if errorlevel 1 exit /b !errorlevel!
+  call :print_next_steps
+  goto export_path_ok
+)
+
+rem Self-update compatibility: `rime-install.bat plum` or `rime-install.bat --update`
+if "%~2" == "" (
+  if /i "%~1" == "plum" (
+    call :install_rime_cli
+    if errorlevel 1 exit /b !errorlevel!
+    goto export_path_ok
+  )
+  if /i "%~1" == "--update" (
+    call :install_rime_cli
+    if errorlevel 1 exit /b !errorlevel!
+    goto export_path_ok
+  )
+)
+
+rem Forward native rime subcommands directly to rime.exe
+for %%S in (add build deploy download env get install list new patch select test -h --help -V --version) do (
+  if "%~1" == "%%S" (
+    call :ensure_rime_cli
+    if errorlevel 1 exit /b !errorlevel!
+    "%RIME_EXE%" %*
+    set "_rc=!errorlevel!"
+    goto export_path_rc
+  )
+)
+
+rem Detect legacy v1-only arguments (local/remote .zip, *-packages.bat/.conf, URLs, 7z, git, a:b:c)
+set "_need_v1=0"
+call :check_v1_args %*
+if "!_need_v1!" == "1" goto legacy_v1
+
+rem Backwards-compatible recipe arguments (e.g. `:preset`, `--select`, `luna-pinyin`)
+call :ensure_rime_cli
+if errorlevel 1 exit /b !errorlevel!
+
+set "_no_dl="
+if defined no_update set "_no_dl=--no-download"
+
+if defined rime_dir (
+  "%RIME_EXE%" install --deploy %_no_dl% --target-dir "%rime_dir%" %*
+) else if defined rime_frontend (
+  for /f "tokens=1,2 delims=/" %%a in ("%rime_frontend%") do (
+    if "%%b" == "" (set "_fe=%%a") else (set "_fe=%%b")
+  )
+  "%RIME_EXE%" install --deploy %_no_dl% --frontend "!_fe!" %*
+) else (
+  "%RIME_EXE%" install --deploy %_no_dl% --frontend auto %*
+)
+set "_rc=!errorlevel!"
+goto export_path_rc
+
+:check_v1_args
+if "%~1" == "" exit /b 0
+set "_arg=%~1"
+if /i "!_arg!" == "7z" (set "_need_v1=1" & exit /b 0)
+if /i "!_arg!" == "git" (set "_need_v1=1" & exit /b 0)
+if /i "!_arg:~-4!" == ".zip" (set "_need_v1=1" & exit /b 0)
+if /i "!_arg:~-13!" == "-packages.bat" (set "_need_v1=1" & exit /b 0)
+if /i "!_arg:~-5!" == ".conf" (set "_need_v1=1" & exit /b 0)
+if /i "!_arg:~0,7!" == "http://" (set "_need_v1=1" & exit /b 0)
+if /i "!_arg:~0,8!" == "https://" (set "_need_v1=1" & exit /b 0)
+set "_no_colon=!_arg::=!"
+if not "!_no_colon!" == "!_arg!" (
+  for /f "tokens=1,2,3 delims=:" %%x in ("!_arg!") do (
+    if not "%%z" == "" (set "_need_v1=1" & exit /b 0)
+  )
+)
+shift
+goto check_v1_args
+
+:ensure_rime_cli
+if exist "%RIME_EXE%" if not "%RIME_CLI_UPDATE%" == "1" exit /b 0
+call :install_rime_cli
+exit /b %errorlevel%
+
+:install_rime_cli
+where /q powershell
+if errorlevel 1 (
+  echo [plum] ERROR: PowerShell was not found. Falling back to legacy installer is available via `set use_plum_v1=1`.
+  exit /b 1
+)
+if exist "%root_dir%rime-install.ps1" (
+  set "RIME_INSTALL_NO_BANNER=1"
+  powershell -NoProfile -ExecutionPolicy Bypass -File "%root_dir%rime-install.ps1"
+  set "_ps_rc=!errorlevel!"
+  set "RIME_INSTALL_NO_BANNER="
+  exit /b !_ps_rc!
+)
+rem Standalone mode (downloaded by rime-install-bootstrap.bat): run inline PowerShell installer
+powershell -NoProfile -ExecutionPolicy Bypass -Command ^
+  "$ErrorActionPreference='Stop';" ^
+  "try { $p=[Net.SecurityProtocolType]::Tls12; if ([Enum]::GetNames([Net.SecurityProtocolType]) -contains 'Tls13') { $p=$p -bor [Net.SecurityProtocolType]::Tls13 }; [Net.ServicePointManager]::SecurityProtocol=$p } catch {};" ^
+  "$repo=$env:RIME_CLI_REPO; $ver=$env:RIME_CLI_VERSION; $binDir=$env:RIME_BIN_DIR; $exe=Join-Path $binDir 'rime.exe';" ^
+  "$tmp=Join-Path ([IO.Path]::GetTempPath()) ('rime-cli-'+[Guid]::NewGuid().ToString('N')); $ext=Join-Path $tmp 'extract'; New-Item -ItemType Directory -Force -Path $ext | Out-Null;" ^
+  "try {" ^
+  "  if ($env:RIME_CLI_ARCHIVE) { $arc=$env:RIME_CLI_ARCHIVE } else {" ^
+  "    $base = if ($ver -eq 'latest') { 'https://github.com/'+$repo+'/releases/latest/download/' } else { 'https://github.com/'+$repo+'/releases/download/'+$ver+'/' };" ^
+  "    $arc=Join-Path $tmp 'rime-cli-Windows.zip'; Write-Host ('[plum] Downloading rime-cli-Windows.zip ('+$repo+' @ '+$ver+') ...');" ^
+  "    try { Invoke-WebRequest -UseBasicParsing -Uri ($base+'rime-cli-Windows.zip') -OutFile $arc }" ^
+  "    catch { Write-Warning '[plum] rime-cli-Windows.zip unavailable; falling back to rime-cli-Windows.7z ...'; $arc=Join-Path $tmp 'rime-cli-Windows.7z'; Invoke-WebRequest -UseBasicParsing -Uri ($base+'rime-cli-Windows.7z') -OutFile $arc }" ^
+  "  };" ^
+  "  if ($arc -like '*.zip') { Expand-Archive -Force -Path $arc -DestinationPath $ext }" ^
+  "  else {" ^
+  "    $z = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source;" ^
+  "    if (-not $z -and (Test-Path (Join-Path $env:ProgramFiles '7-Zip\7z.exe'))) { $z = Join-Path $env:ProgramFiles '7-Zip\7z.exe' };" ^
+  "    if ($z) { & $z x -y ('-o'+$ext) $arc | Out-Null } else { tar.exe -xf $arc -C $ext };" ^
+  "    if ($LASTEXITCODE -ne 0) { throw 'Failed to extract '+$arc }" ^
+  "  };" ^
+  "  New-Item -ItemType Directory -Force -Path $binDir | Out-Null;" ^
+  "  Copy-Item -Force -Recurse -Path (Join-Path $ext '*') -Destination $binDir;" ^
+  "  $v = & $exe --version 2>&1; Write-Host ('[plum] Installed '+$v+' to '+$exe);" ^
+  "  if ($env:RIME_NO_MODIFY_PATH -ne '1') {" ^
+  "    $cur=[Environment]::GetEnvironmentVariable('Path','User'); $parts=@(); if ($cur) { $parts=$cur -split ';' | Where-Object { $_ -ne '' } };" ^
+  "    if (-not ($parts | Where-Object { $_.TrimEnd('\') -ieq $binDir.TrimEnd('\') })) {" ^
+  "      [Environment]::SetEnvironmentVariable('Path',(($parts+$binDir) -join ';'),'User');" ^
+  "      Write-Host ('[plum] Added '+$binDir+' to User PATH.')" ^
+  "    }" ^
+  "  }" ^
+  "} finally { if (Test-Path $tmp) { Remove-Item -Recurse -Force $tmp -ErrorAction SilentlyContinue } }"
+exit /b %errorlevel%
+
+:print_next_steps
+echo.
+echo rime-cli (/plum/ 2.0) is ready.
+echo.
+echo Quick start:
+echo   rime env                                         # check workspace ^& detected Rime frontends
+echo   rime list                                        # browse available recipes
+echo   rime install --select --deploy --frontend auto   # interactive recipe menu
+echo   rime install :preset --deploy --frontend auto    # install ^& deploy preset schemas
+echo.
+echo To update rime-cli later:
+echo   rime-install.bat --update
+echo.
+exit /b 0
+
+:export_path_ok
+set "_rc=0"
+:export_path_rc
+set "_export_bin=%RIME_BIN_DIR%"
+endlocal & set "_rime_bin_export=%_export_bin%" & set "_rime_exit_rc=%_rc%"
+echo ";%PATH%;" | find /I ";%_rime_bin_export%;" >nul
+if errorlevel 1 set "PATH=%_rime_bin_export%;%PATH%"
+set "_rime_bin_export="
+set "_rime_exit_rc=" & exit /b %_rime_exit_rc%
+
+rem ==========================================================================
+rem Legacy /plum/ v1 fallback (preserved for .zip drag-and-drop, *-packages.bat,
+rem legacy URLs, 7z/git helpers, and explicit `set use_plum_v1=1`)
+rem ==========================================================================
+:legacy_v1
+if not defined rime_dir set "rime_dir=%APPDATA%\Rime"
+if not defined download_cache_dir set "download_cache_dir=%TEMP%"
 if not exist "%download_cache_dir%" mkdir "%download_cache_dir%"
 
 echo.
-echo Rime package installer
+echo Rime package installer (legacy /plum/ v1 mode)
 echo.
 echo Working directory: %CD%
 echo Package installer directory: %root_dir%
@@ -34,7 +201,7 @@ if not defined use_plum if "%has_git_bash%" == "1" set use_plum=1
 :process_arguments
 if "%1" == "" set batch_interactive=1
 
-if "%1" == "--select" if "%use_plum" == "1" (
+if "%1" == "--select" if "%use_plum%" == "1" (
   call :install_with_plum %*
   exit /b !errorlevel!
 )
@@ -212,7 +379,8 @@ exit /b
 call :install_git /needed
 if errorlevel 1 exit /b %errorlevel%
 
-set WSLENV=plum_dir:rime_dir
+set WSLENV=plum_dir:rime_dir:plum_legacy
+set plum_legacy=1
 
 if defined plum_dir if exist "%plum_dir%"/rime-install (
    bash "%plum_dir%"/rime-install %*
@@ -280,7 +448,6 @@ if errorlevel 1 (
   set error_message=Error downloading %_7z_installer%
   goto error
 )
-rem TODO: verify installer
 echo.
 echo Download complete: %_7z_installer%
 echo.
@@ -340,7 +507,6 @@ if errorlevel 1 (
    set error_message=Error downloading %git_installer%
    goto error
 )
-rem TODO: verify installer
 echo.
 echo Download complete: %git_installer%
 echo.

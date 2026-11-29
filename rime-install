@@ -1,61 +1,515 @@
 #!/usr/bin/env bash
+# /plum/ 2.0 (rime-cli) installer & backwards-compatible entrypoint for macOS / Linux / Git Bash
+set -euo pipefail
 
-if [[ -z "${plum_repo}" ]]; then
-    plum_repo='rime/plum'
-fi
+RIME_CLI_REPO="${RIME_CLI_REPO:-lotem/rime-cli}"
+RIME_CLI_VERSION="${RIME_CLI_VERSION:-latest}"
+RIME_WORKSPACE="${RIME_WORKSPACE:-${HOME}/.rime}"
+RIME_BIN_DIR="${RIME_BIN_DIR:-${RIME_WORKSPACE}/bin}"
+plum_repo="${plum_repo:-rime/plum}"
+_RIME_INSTALL_TMP_DIR=""
 
-if [[ -z "${plum_dir}" ]]; then
-    # am I in a working copy already?
-    plum_dir="$(dirname "$(readlink -f "$0")")"
-    if ! [[ -f "${plum_dir}"/scripts/install-packages.sh ]]; then
-        # make a copy of plum in a subdirectory
-        plum_dir='plum'
+cleanup_tmp() {
+    if [[ -n "${_RIME_INSTALL_TMP_DIR:-}" && -d "${_RIME_INSTALL_TMP_DIR}" ]]; then
+        rm -rf "${_RIME_INSTALL_TMP_DIR}"
     fi
-fi
+}
+trap cleanup_tmp EXIT
 
-if ! [[ -e "${plum_dir}" ]]; then
-    git clone --depth 1 "https://github.com/${plum_repo}.git" "${plum_dir}"
-fi
+log_info() {
+    printf '[plum] %s\n' "$*"
+}
 
-if ! [[ "$0" -ef "${plum_dir}"/rime-install ]]; then
-    # run the newer version of rime-install
-    "${plum_dir}"/rime-install "$@"
-    exit
-fi
+log_warn() {
+    printf '[plum] WARNING: %s\n' "$*" >&2
+}
 
-export root_dir="${plum_dir}"
-source "${root_dir}"/scripts/bootstrap.sh
-require 'styles'
+log_err() {
+    printf '[plum] ERROR: %s\n' "$*" >&2
+}
 
-if [[ -z "${rime_dir}" ]]; then
-    # Output to Rime user directory
-    require 'frontend'
-    guess_rime_user_dir  # exports `rime_dir`
-fi
+resolve_script_dir() {
+    local src="${BASH_SOURCE[0]:-}"
+    if [[ -z "${src}" || ! -f "${src}" ]]; then
+        return 1
+    fi
+    while [[ -L "${src}" ]]; do
+        local dir link
+        dir="$(cd -P "$(dirname "${src}")" && pwd)"
+        link="$(readlink "${src}")"
+        if [[ "${link}" == /* ]]; then
+            src="${link}"
+        else
+            src="${dir}/${link}"
+        fi
+    done
+    cd -P "$(dirname "${src}")" && pwd
+}
 
-if [[ "$1" == '--select' ]]; then
-    shift
-    interactive=1
-fi
+detect_platform() {
+    local os arch
+    os="$(uname -s)"
+    arch="$(uname -m)"
 
-if [[ $# -eq 0 ]]; then
-    targets=(':preset')
-else
-    targets=("$@")
-fi
+    PLATFORM_OS=""
+    PLATFORM_ASSET=""
+    PLATFORM_FALLBACK_ASSET=""
+    PLATFORM_BIN="rime"
 
-if [[ -n "${interactive}" ]]; then
-    require 'selector'
-    select_packages "${targets[@]}"
-    targets=("${selected_packages[@]}")
-fi
+    case "${os}" in
+        Darwin*)
+            PLATFORM_OS="macOS"
+            case "${arch}" in
+                arm64 | aarch64)
+                    PLATFORM_ASSET="rime-cli-macOS.tar.gz"
+                    ;;
+                *)
+                    log_err "Prebuilt macOS release currently supports Apple Silicon (arm64); detected '${arch}'."
+                    log_err "Build from source with Rust instead: cargo install rime-cli"
+                    exit 1
+                    ;;
+            esac
+            ;;
+        Linux*)
+            PLATFORM_OS="Linux"
+            case "${arch}" in
+                x86_64 | amd64)
+                    PLATFORM_ASSET="rime-cli-Linux.tar.gz"
+                    ;;
+                *)
+                    log_err "Prebuilt Linux release currently supports x86_64; detected '${arch}'."
+                    log_err "Build from source with Rust instead: cargo install rime-cli"
+                    exit 1
+                    ;;
+            esac
+            ;;
+        MINGW* | MSYS* | CYGWIN*)
+            PLATFORM_OS="Windows"
+            PLATFORM_ASSET="rime-cli-Windows.zip"
+            PLATFORM_FALLBACK_ASSET="rime-cli-Windows.7z"
+            PLATFORM_BIN="rime.exe"
+            ;;
+        *)
+            log_err "Unsupported operating system: ${os}"
+            exit 1
+            ;;
+    esac
 
-for target in "${targets[@]}"; do
-    if [[ "${target}" == 'plum' ]]; then
-        echo $(print_result 'Updating plum at') "'${plum_dir}'"
-        (cd "${plum_dir}"; git pull)
-        continue
+    if [[ -n "${RIME_CLI_ASSET:-}" ]]; then
+        PLATFORM_ASSET="${RIME_CLI_ASSET}"
+        PLATFORM_FALLBACK_ASSET=""
+    fi
+}
+
+release_asset_url() {
+    local asset="$1"
+    if [[ "${RIME_CLI_VERSION}" == "latest" ]]; then
+        printf 'https://github.com/%s/releases/latest/download/%s' "${RIME_CLI_REPO}" "${asset}"
+    else
+        printf 'https://github.com/%s/releases/download/%s/%s' "${RIME_CLI_REPO}" "${RIME_CLI_VERSION}" "${asset}"
+    fi
+}
+
+download_file() {
+    local url="$1"
+    local dest="$2"
+    if command -v curl >/dev/null 2>&1; then
+        curl -fsSL --retry 3 -o "${dest}" "${url}"
+    elif command -v wget >/dev/null 2>&1; then
+        wget -qO "${dest}" "${url}"
+    else
+        log_err "Neither 'curl' nor 'wget' was found. Please install one and retry."
+        exit 1
+    fi
+}
+
+extract_archive() {
+    local archive="$1"
+    local dest="$2"
+    case "${archive}" in
+        *.tar.gz | *.tgz)
+            tar -xzf "${archive}" -C "${dest}"
+            ;;
+        *.zip)
+            if command -v unzip >/dev/null 2>&1; then
+                unzip -qo "${archive}" -d "${dest}"
+            elif command -v tar >/dev/null 2>&1 && tar -xf "${archive}" -C "${dest}" 2>/dev/null; then
+                :
+            elif command -v powershell.exe >/dev/null 2>&1; then
+                local win_archive win_dest
+                win_archive="$(cygpath -w "${archive}" 2>/dev/null || printf '%s' "${archive}")"
+                win_dest="$(cygpath -w "${dest}" 2>/dev/null || printf '%s' "${dest}")"
+                powershell.exe -NoProfile -ExecutionPolicy Bypass -Command \
+                    "Expand-Archive -Force -Path '${win_archive}' -DestinationPath '${win_dest}'"
+            else
+                log_err "Unable to extract zip archive: ${archive}"
+                exit 1
+            fi
+            ;;
+        *.7z)
+            if command -v 7z >/dev/null 2>&1; then
+                7z x -y "-o${dest}" "${archive}" >/dev/null
+            elif command -v tar >/dev/null 2>&1 && tar -xf "${archive}" -C "${dest}" 2>/dev/null; then
+                :
+            else
+                log_err "Unable to extract 7z archive: ${archive} (install 7-Zip or use a release with .zip)"
+                exit 1
+            fi
+            ;;
+        *)
+            log_err "Unknown archive format: ${archive}"
+            exit 1
+            ;;
+    esac
+}
+
+install_rime_cli() {
+    detect_platform
+
+    local tmp_dir archive_path extract_dir
+    tmp_dir="$(mktemp -d)"
+    _RIME_INSTALL_TMP_DIR="${tmp_dir}"
+
+    extract_dir="${tmp_dir}/extract"
+    mkdir -p "${extract_dir}"
+
+    if [[ -n "${RIME_CLI_ARCHIVE:-}" ]]; then
+        archive_path="${RIME_CLI_ARCHIVE}"
+        log_info "Installing rime-cli from local archive: ${archive_path}"
+    else
+        local url
+        url="$(release_asset_url "${PLATFORM_ASSET}")"
+        archive_path="${tmp_dir}/${PLATFORM_ASSET}"
+        log_info "Downloading ${PLATFORM_ASSET} (${RIME_CLI_REPO} @ ${RIME_CLI_VERSION}) ..."
+        if download_file "${url}" "${archive_path}"; then
+            :
+        elif [[ -n "${PLATFORM_FALLBACK_ASSET}" ]]; then
+            log_warn "Asset ${PLATFORM_ASSET} unavailable; falling back to ${PLATFORM_FALLBACK_ASSET} ..."
+            url="$(release_asset_url "${PLATFORM_FALLBACK_ASSET}")"
+            archive_path="${tmp_dir}/${PLATFORM_FALLBACK_ASSET}"
+            if ! download_file "${url}" "${archive_path}"; then
+                log_err "Failed to download ${url}"
+                exit 1
+            fi
+        else
+            log_err "Failed to download ${url}"
+            exit 1
+        fi
     fi
 
-    "${root_dir}"/scripts/install-packages.sh "${target}" "${rime_dir:-.}"
-done
+    extract_archive "${archive_path}" "${extract_dir}"
+
+    if [[ ! -f "${extract_dir}/${PLATFORM_BIN}" ]]; then
+        log_err "Archive did not contain expected executable '${PLATFORM_BIN}'."
+        exit 1
+    fi
+    chmod +x "${extract_dir}/${PLATFORM_BIN}"
+
+    mkdir -p "${RIME_BIN_DIR}"
+    # Remove old macOS dynamic libs and plugins so upgrades leave no stale versions
+    if [[ "${PLATFORM_OS}" == "macOS" ]]; then
+        rm -rf "${RIME_BIN_DIR}/rime-plugins"
+        rm -f "${RIME_BIN_DIR}"/librime*.dylib
+    fi
+
+    # Copy while preserving symlinks (critical for macOS librime.*.dylib links)
+    cp -RPp "${extract_dir}/." "${RIME_BIN_DIR}/"
+
+    if [[ "${PLATFORM_OS}" == "macOS" ]] && command -v xattr >/dev/null 2>&1; then
+        xattr -dr com.apple.quarantine "${RIME_BIN_DIR}" 2>/dev/null || true
+    fi
+
+    cleanup_tmp
+    _RIME_INSTALL_TMP_DIR=""
+
+    local installed_bin="${RIME_BIN_DIR}/${PLATFORM_BIN}"
+    local version_out=""
+    if version_out="$("${installed_bin}" --version 2>&1)"; then
+        log_info "Installed ${version_out} to ${installed_bin}"
+    else
+        log_warn "Installed ${installed_bin}, but running '--version' failed:"
+        printf '%s\n' "${version_out}" >&2
+        if [[ "${PLATFORM_OS}" == "Linux" ]]; then
+            log_warn "Linux prebuilt binary links dynamically against system librime."
+            log_warn "Install librime via your package manager, e.g.:"
+            log_warn "  Debian/Ubuntu: sudo apt install librime1"
+            log_warn "  Arch Linux:    sudo pacman -S librime"
+            log_warn "  Fedora:        sudo dnf install librime"
+        fi
+    fi
+}
+
+append_path_line() {
+    local rc_file="$1"
+    local line="$2"
+    local marker="$3"
+
+    if [[ -f "${rc_file}" ]] && { grep -Fq "${RIME_BIN_DIR}" "${rc_file}" || grep -Fq "${marker}" "${rc_file}"; }; then
+        return 1
+    fi
+
+    mkdir -p "$(dirname "${rc_file}")"
+    if [[ -f "${rc_file}" && -s "${rc_file}" ]]; then
+        printf '\n%s\n' "${line}" >> "${rc_file}"
+    else
+        printf '%s\n' "${line}" >> "${rc_file}"
+    fi
+    return 0
+}
+
+ensure_path_configured() {
+    case ":${PATH}:" in
+        *":${RIME_BIN_DIR}:"*) ;;
+        *) export PATH="${RIME_BIN_DIR}:${PATH}" ;;
+    esac
+
+    if [[ "${RIME_NO_MODIFY_PATH:-0}" == "1" ]]; then
+        return 0
+    fi
+
+    local path_expr="${RIME_BIN_DIR}"
+    if [[ "${RIME_BIN_DIR}" == "${HOME}"/* ]]; then
+        path_expr="\$HOME/${RIME_BIN_DIR#"${HOME}"/}"
+    fi
+
+    local shell_name updated_rc=""
+    shell_name="$(basename "${SHELL:-sh}")"
+
+    case "${shell_name}" in
+        zsh)
+            if append_path_line "${HOME}/.zshrc" "export PATH=\"${path_expr}:\$PATH\" # rime-cli" "${path_expr}"; then
+                updated_rc="${HOME}/.zshrc"
+            fi
+            ;;
+        bash)
+            if append_path_line "${HOME}/.bashrc" "export PATH=\"${path_expr}:\$PATH\" # rime-cli" "${path_expr}"; then
+                updated_rc="${HOME}/.bashrc"
+            fi
+            if [[ "${PLATFORM_OS:-}" == "macOS" ]]; then
+                local bp="${HOME}/.bash_profile"
+                if [[ ! -f "${bp}" ]] || ! grep -Fq '.bashrc' "${bp}"; then
+                    if append_path_line "${bp}" "export PATH=\"${path_expr}:\$PATH\" # rime-cli" "${path_expr}"; then
+                        updated_rc="${updated_rc:+${updated_rc}, }${bp}"
+                    fi
+                fi
+            fi
+            ;;
+        fish)
+            local fish_cfg="${XDG_CONFIG_HOME:-${HOME}/.config}/fish/config.fish"
+            if append_path_line "${fish_cfg}" "fish_add_path -m \"${path_expr}\" # rime-cli" "${path_expr}"; then
+                updated_rc="${fish_cfg}"
+            fi
+            ;;
+        *)
+            if append_path_line "${HOME}/.profile" "export PATH=\"${path_expr}:\$PATH\" # rime-cli" "${path_expr}"; then
+                updated_rc="${HOME}/.profile"
+            fi
+            ;;
+    esac
+
+    if [[ "${PLATFORM_OS:-}" == "Windows" ]] && command -v powershell.exe >/dev/null 2>&1; then
+        local win_bin
+        win_bin="$(cygpath -w "${RIME_BIN_DIR}" 2>/dev/null || printf '%s' "${RIME_BIN_DIR}")"
+        powershell.exe -NoProfile -ExecutionPolicy Bypass -Command "
+            \$bin = '${win_bin}';
+            \$cur = [Environment]::GetEnvironmentVariable('Path', 'User');
+            \$parts = @();
+            if (\$cur) { \$parts = \$cur -split ';' | Where-Object { \$_ -ne '' } }
+            if (-not (\$parts | Where-Object { \$_.TrimEnd('\\') -ieq \$bin.TrimEnd('\\') })) {
+                [Environment]::SetEnvironmentVariable('Path', ((\$parts + \$bin) -join ';'), 'User');
+            }
+        " 2>/dev/null || true
+    fi
+
+    if [[ -n "${updated_rc}" ]]; then
+        log_info "Added ${RIME_BIN_DIR} to PATH in ${updated_rc}"
+        log_info "Run 'export PATH=\"${path_expr}:\$PATH\"' or open a new terminal to use 'rime'."
+    fi
+}
+
+print_next_steps() {
+    cat <<EOF
+
+rime-cli (/plum/ 2.0) is ready!
+
+Quick start:
+  rime env                                         # check workspace & detected Rime frontends
+  rime list                                        # browse available recipes
+  rime install --select --deploy --frontend auto   # interactive recipe menu
+  rime install :preset --deploy --frontend auto    # install & deploy preset schemas
+
+To update rime-cli later:
+  curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash
+EOF
+}
+
+is_rime_subcommand() {
+    case "${1:-}" in
+        add | build | deploy | download | env | get | install | list | new | patch | select | test | -h | --help | -V | --version)
+            return 0
+            ;;
+        *)
+            return 1
+            ;;
+    esac
+}
+
+needs_legacy_v1() {
+    local arg
+    for arg in "$@"; do
+        case "${arg}" in
+            *-packages.conf | *.conf | http://* | https://* | *:*:*)
+                return 0
+                ;;
+        esac
+    done
+    return 1
+}
+
+run_legacy_v1() {
+    local local_dir=""
+    local_dir="$(resolve_script_dir || true)"
+
+    if [[ -z "${plum_dir:-}" ]]; then
+        if [[ -n "${local_dir}" && -f "${local_dir}/scripts/install-packages.sh" ]]; then
+            plum_dir="${local_dir}"
+        else
+            plum_dir="plum"
+        fi
+    fi
+
+    if [[ ! -f "${plum_dir}/scripts/install-packages.sh" ]]; then
+        if ! command -v git >/dev/null 2>&1; then
+            log_err "Legacy /plum/ v1 requires 'git' to clone ${plum_repo}."
+            exit 1
+        fi
+        if [[ ! -e "${plum_dir}" ]]; then
+            git clone --depth 1 "https://github.com/${plum_repo}.git" "${plum_dir}"
+        fi
+    fi
+
+    export root_dir="${plum_dir}"
+    # shellcheck source=/dev/null
+    source "${root_dir}/scripts/bootstrap.sh"
+    require 'styles'
+
+    if [[ -z "${rime_dir:-}" ]]; then
+        require 'frontend'
+        guess_rime_user_dir
+    fi
+
+    local interactive=""
+    if [[ "${1:-}" == "--select" ]]; then
+        shift
+        interactive=1
+    fi
+
+    local targets=()
+    if [[ $# -eq 0 ]]; then
+        targets=(':preset')
+    else
+        targets=("$@")
+    fi
+
+    if [[ -n "${interactive}" ]]; then
+        require 'selector'
+        select_packages "${targets[@]}"
+        targets=("${selected_packages[@]}")
+    fi
+
+    local target
+    for target in "${targets[@]}"; do
+        if [[ "${target}" == "plum" ]]; then
+            echo "$(print_result 'Updating plum at') '${plum_dir}'"
+            (cd "${plum_dir}" && git pull)
+            continue
+        fi
+        "${root_dir}/scripts/install-packages.sh" "${target}" "${rime_dir:-.}"
+    done
+}
+
+normalize_legacy_frontend() {
+    case "$1" in
+        fcitx/fcitx-rime | fcitx-rime) printf 'fcitx-rime' ;;
+        fcitx5/fcitx5-rime | fcitx5-rime) printf 'fcitx5-rime' ;;
+        rime/ibus-rime | ibus-rime) printf 'ibus-rime' ;;
+        rime/squirrel | squirrel) printf 'squirrel' ;;
+        rime/weasel | weasel) printf 'weasel' ;;
+        *) printf '%s' "${1##*/}" ;;
+    esac
+}
+
+ensure_rime_installed() {
+    detect_platform
+    local bin="${RIME_BIN_DIR}/${PLATFORM_BIN}"
+    if [[ ! -x "${bin}" || "${RIME_CLI_UPDATE:-0}" == "1" ]]; then
+        install_rime_cli
+        ensure_path_configured
+    else
+        case ":${PATH}:" in
+            *":${RIME_BIN_DIR}:"*) ;;
+            *) export PATH="${RIME_BIN_DIR}:${PATH}" ;;
+        esac
+    fi
+}
+
+main() {
+    if [[ "${plum_legacy:-0}" == "1" || "${use_plum_v1:-0}" == "1" ]]; then
+        run_legacy_v1 "$@"
+        exit 0
+    fi
+
+    # 0 args: install or update rime-cli and display next steps
+    if [[ $# -eq 0 ]]; then
+        install_rime_cli
+        ensure_path_configured
+        print_next_steps
+        exit 0
+    fi
+
+    # Self-update compatibility: `rime-install plum` or `rime-install --update`
+    if [[ $# -eq 1 && ( "$1" == "plum" || "$1" == "--update" ) ]]; then
+        install_rime_cli
+        ensure_path_configured
+        if [[ "$1" == "plum" ]]; then
+            local local_dir=""
+            local_dir="$(resolve_script_dir || true)"
+            if [[ -n "${local_dir}" && -d "${local_dir}/.git" ]] && command -v git >/dev/null 2>&1; then
+                log_info "Updating local plum repository at ${local_dir} ..."
+                (cd "${local_dir}" && git pull --ff-only) || log_warn "Skipped git pull in ${local_dir}"
+            fi
+        fi
+        exit 0
+    fi
+
+    # Direct rime subcommands (e.g. `curl ... | bash -s -- install :preset --deploy`)
+    if is_rime_subcommand "$1"; then
+        ensure_rime_installed
+        exec "${RIME_BIN_DIR}/${PLATFORM_BIN}" "$@"
+    fi
+
+    # Fallback to preserved legacy /plum/ v1 for v1-only syntax (*.conf, URLs, double-colon recipe opts)
+    if needs_legacy_v1 "$@"; then
+        log_info "Detected legacy /plum/ v1 syntax; delegating to legacy scripts/install-packages.sh ..."
+        run_legacy_v1 "$@"
+        exit 0
+    fi
+
+    # Backwards-compatible recipe arguments (e.g. `:preset`, `--select :extra`, `luna-pinyin`)
+    ensure_rime_installed
+    local rime_args=(install --deploy)
+    if [[ -n "${no_update:-}" ]]; then
+        rime_args+=(--no-download)
+    fi
+    if [[ -n "${rime_dir:-}" ]]; then
+        rime_args+=(--target-dir "${rime_dir}")
+    elif [[ -n "${rime_frontend:-}" ]]; then
+        rime_args+=(--frontend "$(normalize_legacy_frontend "${rime_frontend}")")
+    else
+        rime_args+=(--frontend auto)
+    fi
+
+    exec "${RIME_BIN_DIR}/${PLATFORM_BIN}" "${rime_args[@]}" "$@"
+}
+
+main "$@"

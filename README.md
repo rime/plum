@@ -88,146 +88,107 @@ Middle Chinese
   - ℞ [`emoji`](https://github.com/rime/rime-emoji): 繪文字 / input emoji with English or Chinese Pinyin keywords
   - ℞ [`ipa`](https://github.com/rime/rime-ipa): 國際音標 / International Phonetic Alphabet
 
-## Usage
+## Usage (/plum/ 2.0 -- `rime-cli`)
 
-To prepare your Rime configuration for [ibus-rime](https://github.com/rime/ibus-rime),
-[Squirrel](https://github.com/rime/squirrel), you can get started by running
+**/plum/ 2.0** is powered by [rime-cli](https://github.com/lotem/rime-cli) (with the `rime-plum` Rust library) -- a single native tool integrating recipe catalog resolution, dependency planning, offline `librime` dictionary compilation, testing, and cross-platform frontend deployment.
+
+/// **東風破²** 由 [rime-cli](https://github.com/lotem/rime-cli) (`rime-plum`) 驅動, 無需 Rust 工具鏈, 即可從 GitHub Releases 一鍵安裝至 `~/.rime/bin` 並自動配置 `PATH`. ///
+
+### macOS & Linux
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash
 ```
 
-/// 用法：Linux、macOS 系統，在終端輸入以上命令行，安裝配置管理器及預設配方。 ///
-
-Paste the command line in Linux terminal or macOS `Terminal.app` and hit enter.
-
-The one-liner runs the `rime-install` script to download preset packages and install
-source files to Rime user directory. (Yet it doesn't enable new schemas for you)
-
-For [Weasel](https://github.com/rime/weasel), please refer to the [Windows bootstrap script](#windows) section for initial setup.
-
-## Advanced usage
-
-Alternatively, you can specify a configuration among `:preset`, `:extra` and `:all` (note the colon):
+Pass extra arguments after `--` to immediately invoke `rime` (or legacy `/plum/` package names) right after installation:
 
 ```sh
+# Install rime-cli and immediately open the interactive recipe menu
+curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash -s -- install --select --deploy --frontend auto
+
+# Install rime-cli and deploy preset schemas
 curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash -s -- :preset
 ```
 
-This is equivalent to cloning this repo and running the local copy of `rime-install`:
+> **Linux note**: The prebuilt Linux binary dynamically links against system `librime`. Install `librime` from your distribution package manager if not already present (e.g. `sudo apt install librime1`, `sudo pacman -S librime`, or `sudo dnf install librime`).
+
+### Quick start with `rime`
+
+Once installed to `~/.rime/bin`:
 
 ```sh
-git clone --depth 1 https://github.com/rime/plum.git
-cd plum
-bash rime-install :preset
+# Inspect workspace (~/.rime), staging paths, and auto-detected Rime frontends
+rime env
+
+# Browse recipes in the active catalog
+rime list
+rime list -l :preset
+
+# Interactive multi-select menu (arrow keys, space to toggle, / to filter)
+rime install --select --deploy --frontend auto
+
+# Install & deploy preset or individual schemas (with space-separated params)
+rime install :preset --deploy --frontend auto
+rime install prelude luna-pinyin :octagram schema=luna_pinyin variant=hans --deploy --frontend auto
+
+# Preview execution plan without modifying files
+rime install --dry-run :preset
 ```
 
-You can then add packages from all the great Rime developers on GitHub by specifying
-a list of package names or refer to packages by `<user>/<repo>`:
+### Live official catalog (`catalog.toml`)
 
-```sh
-bash rime-install jyutping lotem/rime-zhung acevery/rime-zhengma
+This repository ships [catalog.toml](catalog.toml) as the upstream official recipe catalog for `/plum/ 2.0`. `rime-cli` works offline-first with a built-in snapshot; to follow upstream catalog updates from `rime/plum`, add the following to `~/.rime/config.toml`:
 
-# optionally, specific a branch by appending "@<branch-name>"
-bash rime-install jyutping@master lotem/rime-zhung@master
+```toml
+catalogs = ["rime/plum"]
+
+[profile.default]
+frontend = "auto"
 ```
 
-Lastly, it's also possible to install other author's Rime configuration from a
-`*-packages.conf` file hosted on GitHub. For example:
+You can also reference sub-recipes directly from this repository, e.g. `rime install rime/plum:extra --deploy`.
 
+### Updating `rime-cli` & Legacy `/plum/` v1 compatibility
 
-```sh
-bash rime-install https://github.com/lotem/rime-forge/raw/master/lotem-packages.conf
+Re-run the one-liner (or `bash rime-install plum` / `bash rime-install --update`) at any time to update `rime-cli` to the latest GitHub Release.
 
-# or in short form: "<user>/<repo>/<filepath>"
-bash rime-install lotem/rime-forge/lotem-packages.conf
-
-# or specify a branch: "<user>/<repo>@<branch>/<filepath>"
-bash rime-install lotem/rime-forge@master/lotem-packages.conf
-```
-
-For third-party Rime distributions, specify the `rime_frontend` variable in the command line:
-
-```sh
-rime_frontend=fcitx-rime bash rime-install
-```
-
-or set `rime_dir` to Rime user directory
-
-```sh
-rime_dir="$HOME/.config/fcitx/rime" bash rime-install
-```
-
-To update /plum/ itself, run
-
-```sh
-bash rime-install plum
-```
-
-## Interactively select packages to install
-
-Specify the `--select` flag as the first argument to `rime-install`,
-then add configurations (`:preset` is the default) and/or individual packages to display in the menu.
-
-```sh
-bash rime-install --select :extra
-
-bash rime-install --select :all lotem/rime-forge/lotem-packages.conf
-```
-
-[Screenshot](https://github.com/rime/home/raw/master/images/rime-install-select.png) of usage example
+Existing `rime-install` invocations and environment variables remain supported:
+- Legacy arguments (`:preset`, `:extra`, `:all`, `--select`, `luna-pinyin`, `user/repo@branch`) are automatically translated to `rime install --deploy` (honoring `rime_dir`, `rime_frontend`, and `no_update=1`).
+- Legacy v1-only syntax (`*-packages.conf`, direct URLs, or double-colon YAML recipe options like `emoji:customize:schema=luna_pinyin`) automatically falls back to the preserved `scripts/install-packages.sh`.
+- Set `plum_legacy=1` (Unix) or `set use_plum_v1=1` (Windows) to explicitly invoke the legacy v1 scripts.
 
 <a name="windows"></a>
-## Windows bootstrap script
+## Windows
 
-To get started on Windows, download the [bootstrap bundle][bootstrap-bundle],
-unpack the ZIP archive and run `rime-install-bootstrap.bat` for initial setup.
+### Option 1: PowerShell one-liner (Recommended)
 
-It will fetch the latest installer script `rime-install.bat` an create a shortcut to it,
-which can then be copied or moved anywhere for easier access.
+Run in PowerShell to download the latest `rime.exe` + `rime.dll` into `%USERPROFILE%\.rime\bin` and add it to your User `PATH` (no Git Bash or 7-Zip required for `.zip` releases; falls back to `tar.exe` / `7z` automatically if only `.7z` is present):
 
-/// Windows 用家可以通過 [小狼毫](https://rime.im/download/#windows) 0.11 以上「輸入法設定／獲取更多輸入方案」調用配置管理器。///
+```powershell
+irm https://raw.githubusercontent.com/rime/plum/master/rime-install.ps1 | iex
+```
 
-/// 或者下載獨立的 [啓動工具包][bootstrap-bundle]。///
+/// Windows 用家在 PowerShell 執行以上命令即可一鍵安裝 `rime` 至 `%USERPROFILE%\.rime\bin`, 隨後運行 `rime install --select --deploy --frontend auto` 選擇並部署輸入方案. ///
+
+### Option 2: Weasel / `rime-install-bootstrap.bat`
+
+For [Weasel](https://rime.im/download/#windows) 0.11+ ("輸入法設定 / 獲取更多輸入方案") or the standalone [bootstrap bundle][bootstrap-bundle]:
+
+- `rime-install-bootstrap.bat` continues to fetch `rime-install.bat` and `rime-install-config.bat` and create a desktop shortcut.
+- Running `rime-install.bat` now installs/updates `rime.exe` to `%USERPROFILE%\.rime\bin` and adds it to `PATH` immediately in the open prompt.
+- Passing recipe arguments (`rime-install :preset`, `rime-install --select`, `rime-install luna-pinyin`) delegates to `rime.exe install --deploy` using `rime_dir` from `rime-install-config.bat`.
+- Dragging a local `.zip` package onto the shortcut, passing `*-packages.bat`, or setting `set use_plum_v1=1` continues to work via the preserved legacy batch fallback.
 
   [bootstrap-bundle]: https://github.com/rime/plum-windows-bootstrap/archive/master.zip
 
-### Use built-in ZIP package installer
+### Environment variable overrides
 
-You can use the installer script to download and install ZIP packages from GitHub, in a number of ways:
-
-1. Double-click the shortcut to bring up an interactive package installer, then input package name, `<user>/<repo>` or GitHub URL for the package.
-
-2. Run `rime-install.bat` in the command line. The command takes a list of packages to install as arguments.
-
-```batch
-rime-install :preset combo-pinyin jyutping wubi
-```
-
-3. Drag downloaded ZIP packages from GitHub onto the shortcut to do offline install.
-
-   You can find ZIP packages downloaded by the installer script in `%TEMP%` folder (can be customized via variable `download_cache_dir`).
-
-   To manually download ZIP package from a GitHub repository, click the button *Clone or download*, then *Download ZIP*.
-
-### Use git for incremental updates (optional)
-
-If [Git for Windows](https://gitforwindows.org/) is installed in the default location or is available in your `PATH`,
-the script will use git-bash to install or update packages.
-
-Use the following command to install Git for Windows, if you are new to git.
-
-```batch
-rime-install git
-```
-
-You can set more options in `rime-install-config.bat` in the same directory as `rime-install.bat`, for example:
-
-```batch
-set plum_dir=%APPDATA%\plum
-set rime_dir=%APPDATA%\Rime
-set use_plum=1
-```
+All installer scripts (`rime-install`, `rime-install.ps1`, `rime-install.bat`) recognize:
+- `RIME_CLI_REPO`: GitHub release repository (default: `lotem/rime-cli`)
+- `RIME_CLI_VERSION`: Release tag or `latest` (default: `latest`)
+- `RIME_WORKSPACE`: Workspace root (default: `~/.rime`)
+- `RIME_BIN_DIR`: Install directory for `rime` and bundled libraries (default: `<RIME_WORKSPACE>/bin`)
+- `RIME_NO_MODIFY_PATH=1`: Skip modifying shell rc / Windows User `PATH`
 
 ## Install as shared data
 
