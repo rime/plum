@@ -444,13 +444,25 @@ ensure_rime_installed() {
     local bin="${RIME_BIN_DIR}/${PLATFORM_BIN}"
     if [[ ! -x "${bin}" || "${RIME_CLI_UPDATE:-0}" == "1" ]]; then
         install_rime_cli
-        ensure_path_configured
-    else
-        case ":${PATH}:" in
-            *":${RIME_BIN_DIR}:"*) ;;
-            *) export PATH="${RIME_BIN_DIR}:${PATH}" ;;
-        esac
     fi
+    case ":${PATH}:" in
+        *":${RIME_BIN_DIR}:"*) ;;
+        *) export PATH="${RIME_BIN_DIR}:${PATH}" ;;
+    esac
+}
+
+update_local_plum_repo() {
+    local local_dir=""
+    local_dir="$(resolve_script_dir || true)"
+    if [[ -n "${local_dir}" && -d "${local_dir}/.git" ]] && command -v git >/dev/null 2>&1; then
+        log_info "Updating local plum repository at ${local_dir} ..."
+        (cd "${local_dir}" && git pull --ff-only) || log_warn "Skipped git pull in ${local_dir}"
+    fi
+}
+
+resolve_frontend_dir() {
+    local fe="$1"
+    "${RIME_BIN_DIR}/${PLATFORM_BIN}" -q env --frontend "${fe}" TARGET_DIR 2>/dev/null || true
 }
 
 main() {
@@ -467,25 +479,48 @@ main() {
         exit 0
     fi
 
-    # Self-update compatibility: `rime-install plum` or `rime-install --update`
-    if [[ $# -eq 1 && ( "$1" == "plum" || "$1" == "--update" ) ]]; then
-        install_rime_cli
-        ensure_path_configured
-        if [[ "$1" == "plum" ]]; then
-            local local_dir=""
-            local_dir="$(resolve_script_dir || true)"
-            if [[ -n "${local_dir}" && -d "${local_dir}/.git" ]] && command -v git >/dev/null 2>&1; then
-                log_info "Updating local plum repository at ${local_dir} ..."
-                (cd "${local_dir}" && git pull --ff-only) || log_warn "Skipped git pull in ${local_dir}"
-            fi
-        fi
-        exit 0
-    fi
-
     # Direct rime subcommands (e.g. `curl ... | bash -s -- install :preset --deploy`)
     if is_rime_subcommand "$1"; then
         ensure_rime_installed
         exec "${RIME_BIN_DIR}/${PLATFORM_BIN}" "$@"
+    fi
+
+    # CLI installation & self-update: `rime-install cli`, `rime-install plum`, `rime-install --update`
+    local want_cli=0 want_plum=0 want_banner=0
+    local remaining_args=()
+    local arg
+    for arg in "$@"; do
+        case "${arg}" in
+            cli)
+                want_cli=1
+                want_banner=1
+                ;;
+            plum)
+                want_cli=1
+                want_plum=1
+                ;;
+            --update)
+                want_cli=1
+                ;;
+            *)
+                remaining_args+=("${arg}")
+                ;;
+        esac
+    done
+
+    if [[ "${want_cli}" == "1" ]]; then
+        install_rime_cli
+        ensure_path_configured
+        if [[ "${want_plum}" == "1" ]]; then
+            update_local_plum_repo
+        fi
+        if [[ ${#remaining_args[@]} -eq 0 ]]; then
+            if [[ "${want_banner}" == "1" ]]; then
+                print_next_steps
+            fi
+            exit 0
+        fi
+        set -- "${remaining_args[@]}"
     fi
 
     # Fallback to preserved legacy /plum/ v1 for v1-only syntax (*.conf, URLs, double-colon recipe opts)
@@ -497,15 +532,26 @@ main() {
 
     # Backwards-compatible recipe arguments (e.g. `:preset`, `--select :extra`, `luna-pinyin`)
     ensure_rime_installed
-    local rime_args=(install --deploy)
+    local rime_args=(install)
     if [[ -n "${no_update:-}" ]]; then
         rime_args+=(--no-download)
     fi
     if [[ -n "${rime_dir:-}" ]]; then
-        rime_args+=(--target-dir "${rime_dir}")
+        rime_args+=(--source-dir "${rime_dir}")
     elif [[ -n "${rime_frontend:-}" ]]; then
-        rime_args+=(--frontend "$(normalize_legacy_frontend "${rime_frontend}")")
+        local fe fe_dir=""
+        fe="$(normalize_legacy_frontend "${rime_frontend}")"
+        fe_dir="$(resolve_frontend_dir "${fe}")"
+        if [[ -n "${fe_dir}" ]]; then
+            rime_args+=(--source-dir "${fe_dir}")
+        fi
+        rime_args+=(--frontend "${fe}")
     else
+        local fe_dir=""
+        fe_dir="$(resolve_frontend_dir auto)"
+        if [[ -n "${fe_dir}" ]]; then
+            rime_args+=(--source-dir "${fe_dir}")
+        fi
         rime_args+=(--frontend auto)
     fi
 

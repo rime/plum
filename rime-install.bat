@@ -27,8 +27,14 @@ if "%~1" == "" (
   goto export_path_ok
 )
 
-rem Self-update compatibility: `rime-install.bat plum` or `rime-install.bat --update`
+rem CLI installation & self-update: `rime-install.bat cli`, `rime-install.bat plum`, `rime-install.bat --update`
 if "%~2" == "" (
+  if /i "%~1" == "cli" (
+    call :install_rime_cli
+    if errorlevel 1 exit /b !errorlevel!
+    call :print_next_steps
+    goto export_path_ok
+  )
   if /i "%~1" == "plum" (
     call :install_rime_cli
     if errorlevel 1 exit /b !errorlevel!
@@ -65,14 +71,24 @@ set "_no_dl="
 if defined no_update set "_no_dl=--no-download"
 
 if defined rime_dir (
-  "%RIME_EXE%" install --deploy %_no_dl% --target-dir "%rime_dir%" %*
-) else if defined rime_frontend (
-  for /f "tokens=1,2 delims=/" %%a in ("%rime_frontend%") do (
-    if "%%b" == "" (set "_fe=%%a") else (set "_fe=%%b")
-  )
-  "%RIME_EXE%" install --deploy %_no_dl% --frontend "!_fe!" %*
+  "%RIME_EXE%" install %_no_dl% --source-dir "%rime_dir%" %*
 ) else (
-  "%RIME_EXE%" install --deploy %_no_dl% --frontend auto %*
+  if defined rime_frontend (
+    for /f "tokens=1,2 delims=/" %%a in ("%rime_frontend%") do (
+      if "%%b" == "" (set "_fe=%%a") else (set "_fe=%%b")
+    )
+  ) else (
+    set "_fe=auto"
+  )
+  set "_fe_dir="
+  for /f "usebackq delims=" %%d in (`"%RIME_EXE%" -q env --frontend "!_fe!" TARGET_DIR 2^>nul`) do (
+    if not defined _fe_dir set "_fe_dir=%%d"
+  )
+  if defined _fe_dir (
+    "%RIME_EXE%" install %_no_dl% --source-dir "!_fe_dir!" --frontend "!_fe!" %*
+  ) else (
+    "%RIME_EXE%" install %_no_dl% --frontend "!_fe!" %*
+  )
 )
 set "_rc=!errorlevel!"
 goto export_path_rc

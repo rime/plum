@@ -171,10 +171,23 @@ function Test-RimeSubcommand([string]$Token) {
 function Ensure-RimeInstalled {
     if (-not (Test-Path $RimeExe) -or ($env:RIME_CLI_UPDATE -eq '1')) {
         Install-RimeCli
-        Add-BinDirToPath
-    } else {
-        Add-BinDirToPath
     }
+    $normBin = $BinDir.TrimEnd('\')
+    $sessionParts = ($env:Path -split ';') | Where-Object { $_ -ne '' }
+    if (-not ($sessionParts | Where-Object { $_.TrimEnd('\') -ieq $normBin })) {
+        $env:Path = "$BinDir;$env:Path"
+    }
+}
+
+function Resolve-FrontendDir([string]$Frontend) {
+    try {
+        $dir = (& $RimeExe -q env --frontend $Frontend TARGET_DIR 2>$null | Select-Object -First 1)
+        if ($LASTEXITCODE -eq 0 -and $dir) {
+            return $dir.Trim()
+        }
+    } catch {
+    }
+    return $null
 }
 
 if ($args.Count -eq 0) {
@@ -186,29 +199,57 @@ if ($args.Count -eq 0) {
     return
 }
 
-if (($args.Count -eq 1) -and (($args[0] -eq 'plum') -or ($args[0] -eq '--update'))) {
-    Install-RimeCli
-    Add-BinDirToPath
-    return
-}
-
 if (Test-RimeSubcommand $args[0]) {
     Ensure-RimeInstalled
     & $RimeExe @args
     exit $LASTEXITCODE
 }
 
+$wantCli = $false
+$wantBanner = $false
+$remainingArgs = @()
+foreach ($a in $args) {
+    if ($a -eq 'cli') {
+        $wantCli = $true
+        $wantBanner = $true
+    } elseif (($a -eq 'plum') -or ($a -eq '--update')) {
+        $wantCli = $true
+    } else {
+        $remainingArgs += $a
+    }
+}
+
+if ($wantCli) {
+    Install-RimeCli
+    Add-BinDirToPath
+    if ($remainingArgs.Count -eq 0) {
+        if ($wantBanner -and ($env:RIME_INSTALL_NO_BANNER -ne '1')) {
+            Show-NextSteps
+        }
+        return
+    }
+    $args = $remainingArgs
+}
+
 Ensure-RimeInstalled
-$rimeArgs = @('install', '--deploy')
+$rimeArgs = @('install')
 if ($env:no_update) {
     $rimeArgs += '--no-download'
 }
 if ($env:rime_dir) {
-    $rimeArgs += @('--target-dir', $env:rime_dir)
+    $rimeArgs += @('--source-dir', $env:rime_dir)
 } elseif ($env:rime_frontend) {
     $fe = ($env:rime_frontend -split '/')[-1]
+    $feDir = Resolve-FrontendDir $fe
+    if ($feDir) {
+        $rimeArgs += @('--source-dir', $feDir)
+    }
     $rimeArgs += @('--frontend', $fe)
 } else {
+    $feDir = Resolve-FrontendDir 'auto'
+    if ($feDir) {
+        $rimeArgs += @('--source-dir', $feDir)
+    }
     $rimeArgs += @('--frontend', 'auto')
 }
 $rimeArgs += $args

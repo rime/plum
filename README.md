@@ -106,7 +106,7 @@ Pass extra arguments after `--` to immediately invoke `rime` (or legacy `/plum/`
 # Install rime-cli and immediately open the interactive recipe menu
 curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash -s -- install --select --deploy --frontend auto
 
-# Install rime-cli and deploy preset schemas
+# Install rime-cli and install preset schema source files into the detected frontend directory
 curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash -s -- :preset
 ```
 
@@ -150,10 +150,10 @@ You can also reference sub-recipes directly from this repository, e.g. `rime ins
 
 ### Updating `rime-cli` & Legacy `/plum/` v1 compatibility
 
-Re-run the one-liner (or `bash rime-install plum` / `bash rime-install --update`) at any time to update `rime-cli` to the latest GitHub Release.
+Re-run the one-liner (or `bash rime-install cli` / `bash rime-install plum` / `bash rime-install --update`) at any time to install or update `rime-cli` to the latest GitHub Release (`plum` also runs `git pull` on a local `plum` checkout).
 
 Existing `rime-install` invocations and environment variables remain supported:
-- Legacy arguments (`:preset`, `:extra`, `:all`, `--select`, `luna-pinyin`, `user/repo@branch`) are automatically translated to `rime install --deploy` (honoring `rime_dir`, `rime_frontend`, and `no_update=1`).
+- Legacy arguments (`:preset`, `:extra`, `:all`, `--select`, `luna-pinyin`, `user/repo@branch`) are automatically translated to `rime install` without `--deploy` (matching `/plum/` v1's source-only install semantics): `rime_dir` is passed to `--source-dir`, `rime_frontend` (or auto-detected frontend) resolves its user directory as `--source-dir`, and `no_update=1` maps to `--no-download`.
 - Legacy v1-only syntax (`*-packages.conf`, direct URLs, or double-colon YAML recipe options like `emoji:customize:schema=luna_pinyin`) automatically falls back to the preserved `scripts/install-packages.sh`.
 - Set `plum_legacy=1` (Unix) or `set use_plum_v1=1` (Windows) to explicitly invoke the legacy v1 scripts.
 
@@ -176,7 +176,7 @@ For [Weasel](https://rime.im/download/#windows) 0.11+ ("輸入法設定 / 獲取
 
 - `rime-install-bootstrap.bat` continues to fetch `rime-install.bat` and `rime-install-config.bat` and create a desktop shortcut.
 - Running `rime-install.bat` now installs/updates `rime.exe` to `%USERPROFILE%\.rime\bin` and adds it to `PATH` immediately in the open prompt.
-- Passing recipe arguments (`rime-install :preset`, `rime-install --select`, `rime-install luna-pinyin`) delegates to `rime.exe install --deploy` using `rime_dir` from `rime-install-config.bat`.
+- Passing recipe arguments (`rime-install :preset`, `rime-install --select`, `rime-install luna-pinyin`) delegates to `rime.exe install` (without `--deploy`), passing `rime_dir` from `rime-install-config.bat` to `--source-dir`.
 - Dragging a local `.zip` package onto the shortcut, passing `*-packages.bat`, or setting `set use_plum_v1=1` continues to work via the preserved legacy batch fallback.
 
   [bootstrap-bundle]: https://github.com/rime/plum-windows-bootstrap/archive/master.zip
