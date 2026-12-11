@@ -281,17 +281,33 @@ provides = [
   "dict:wugniu_lopha",
 ]
 
+[recipes.octagram-config]
+name = "八股文語法配置"
+source = "lotem/rime-octagram-data"
+provides = ["config:grammar"]
+
+[recipes.octagram-hant]
+name = "八股文語言模型數據 (傳統漢字)"
+source = "lotem/rime-octagram-data@hant"
+provides = [
+  "gram:zh-hant-t-essay-bgc",
+  "gram:zh-hant-t-essay-bgw",
+]
+
+[recipes.octagram-hans]
+name = "八股文語言模型數據 (簡化字)"
+source = "lotem/rime-octagram-data@hans"
+provides = [
+  "gram:zh-hans-t-essay-bgc",
+  "gram:zh-hans-t-essay-bgw",
+]
+
 [recipes.octagram]
 name = "八股文語言模型"
 description = "爲輸入方案掛載八股文語法模型 (支持 hant / hans)"
 dependencies = [
-  "lotem/rime-octagram-data",
-  "lotem/rime-octagram-data@{variant}",
-]
-provides = [
-  "config:grammar",
-  "gram:zh-hant-t-essay-bgw",
-  "gram:zh-hans-t-essay-bgw",
+  "octagram-config",
+  "octagram-{variant}",
 ]
 
 [recipes.octagram.params]
