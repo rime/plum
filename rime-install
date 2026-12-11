@@ -4,6 +4,7 @@ set -euo pipefail
 
 RIME_CLI_REPO="${RIME_CLI_REPO:-lotem/rime-cli}"
 RIME_CLI_VERSION="${RIME_CLI_VERSION:-latest}"
+RIME_CLI_MIN_VERSION="${RIME_CLI_MIN_VERSION:-0.2.0}"
 RIME_WORKSPACE="${RIME_WORKSPACE:-${HOME}/.rime}"
 RIME_BIN_DIR="${RIME_BIN_DIR:-${RIME_WORKSPACE}/bin}"
 plum_repo="${plum_repo:-rime/plum}"
@@ -335,8 +336,8 @@ rime-cli (/plum/ 2.0) is ready!
 Quick start:
   rime env                                         # check workspace & detected Rime frontends
   rime list                                        # browse available recipes
-  rime install --select --deploy --frontend auto   # interactive recipe menu
-  rime install :preset --deploy --frontend auto    # install & deploy preset schemas
+  rime install --select --frontend auto --deploy   # interactive recipe menu (in-place + reload frontend)
+  rime install :preset --frontend auto --deploy    # install preset schemas & reload frontend
 
 To update rime-cli later:
   curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash
@@ -439,12 +440,61 @@ normalize_legacy_frontend() {
     esac
 }
 
+version_lt() {
+    local IFS=.
+    local -a a=($1) b=($2)
+    local i
+    for i in 0 1 2; do
+        local av="${a[i]:-0}" bv="${b[i]:-0}"
+        av="${av%%[^0-9]*}"
+        bv="${bv%%[^0-9]*}"
+        av="${av:-0}"
+        bv="${bv:-0}"
+        if (( av < bv )); then return 0; fi
+        if (( av > bv )); then return 1; fi
+    done
+    return 1
+}
+
+get_installed_rime_version() {
+    local bin="$1"
+    local ver_out
+    ver_out="$("${bin}" --version 2>/dev/null || true)"
+    printf '%s' "${ver_out}" | awk '{print $2}' | sed 's/^v//'
+}
+
+ensure_rime_min_version() {
+    local bin="$1"
+    local cur_ver
+    cur_ver="$(get_installed_rime_version "${bin}")"
+    if [[ -z "${cur_ver}" ]] || ! version_lt "${cur_ver}" "${RIME_CLI_MIN_VERSION}"; then
+        return 0
+    fi
+
+    if [[ -z "${no_update:-}" ]]; then
+        log_info "Detected rime-cli ${cur_ver} (${bin}); upgrading to >= ${RIME_CLI_MIN_VERSION} ..."
+        install_rime_cli
+        cur_ver="$(get_installed_rime_version "${bin}")"
+        if [[ -z "${cur_ver}" ]] || ! version_lt "${cur_ver}" "${RIME_CLI_MIN_VERSION}"; then
+            return 0
+        fi
+    fi
+
+    log_err "Detected rime-cli ${cur_ver} (${bin}), but this script requires >= ${RIME_CLI_MIN_VERSION}."
+    log_err "Please upgrade rime-cli first:"
+    log_err "  rime-install --update"
+    log_err "or:"
+    log_err "  curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash"
+    exit 1
+}
+
 ensure_rime_installed() {
     detect_platform
     local bin="${RIME_BIN_DIR}/${PLATFORM_BIN}"
     if [[ ! -x "${bin}" || "${RIME_CLI_UPDATE:-0}" == "1" ]]; then
         install_rime_cli
     fi
+    ensure_rime_min_version "${bin}"
     case ":${PATH}:" in
         *":${RIME_BIN_DIR}:"*) ;;
         *) export PATH="${RIME_BIN_DIR}:${PATH}" ;;
@@ -458,11 +508,6 @@ update_local_plum_repo() {
         log_info "Updating local plum repository at ${local_dir} ..."
         (cd "${local_dir}" && git pull --ff-only) || log_warn "Skipped git pull in ${local_dir}"
     fi
-}
-
-resolve_frontend_dir() {
-    local fe="$1"
-    "${RIME_BIN_DIR}/${PLATFORM_BIN}" -q env --frontend "${fe}" TARGET_DIR 2>/dev/null || true
 }
 
 main() {
@@ -537,21 +582,12 @@ main() {
         rime_args+=(--no-download)
     fi
     if [[ -n "${rime_dir:-}" ]]; then
-        rime_args+=(--source-dir "${rime_dir}")
+        rime_args+=(--source-dir "${rime_dir}" --staging-dir "${rime_dir}" --target-dir "${rime_dir}")
     elif [[ -n "${rime_frontend:-}" ]]; then
-        local fe fe_dir=""
+        local fe
         fe="$(normalize_legacy_frontend "${rime_frontend}")"
-        fe_dir="$(resolve_frontend_dir "${fe}")"
-        if [[ -n "${fe_dir}" ]]; then
-            rime_args+=(--source-dir "${fe_dir}")
-        fi
         rime_args+=(--frontend "${fe}")
     else
-        local fe_dir=""
-        fe_dir="$(resolve_frontend_dir auto)"
-        if [[ -n "${fe_dir}" ]]; then
-            rime_args+=(--source-dir "${fe_dir}")
-        fi
         rime_args+=(--frontend auto)
     fi
 

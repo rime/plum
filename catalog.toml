@@ -44,109 +44,242 @@ dependencies = [":preset", ":extra"]
 [recipes.prelude]
 name = "默認基礎配置"
 source = "rime/rime-prelude"
+provides = [
+  "config:default",
+  "config:key_bindings",
+  "config:punctuation",
+  "config:symbols",
+]
 
 [recipes.essay]
 name = "八股文詞庫"
 source = "rime/rime-essay"
+provides = ["essay"]
 
 [recipes.luna-pinyin]
 name = "朙月拼音"
 source = "rime/rime-luna-pinyin"
 dependencies = ["prelude", "essay"]
+provides = [
+  "schema:luna_pinyin",
+  "schema:luna_pinyin_fluency",
+  "schema:luna_pinyin_simp",
+  "schema:luna_pinyin_tw",
+  "schema:luna_quanpin",
+  "dict:luna_pinyin",
+  "config:pinyin",
+]
 
 [recipes.terra-pinyin]
 name = "地球拼音"
 source = "rime/rime-terra-pinyin"
 dependencies = ["prelude", "essay"]
+provides = [
+  "schema:terra_pinyin",
+  "schema:terra_pinyin_12345",
+  "dict:terra_pinyin",
+]
 
 [recipes.bopomofo]
 name = "注音"
 source = "rime/rime-bopomofo"
 dependencies = ["prelude", "essay", "terra-pinyin"]
+provides = [
+  "schema:bopomofo",
+  "schema:bopomofo_express",
+  "schema:bopomofo_tw",
+  "schema:detenele",
+  "config:zhuyin",
+]
 
 [recipes.cangjie]
 name = "倉頡五代"
 source = "rime/rime-cangjie"
 dependencies = ["prelude", "essay"]
+provides = [
+  "schema:cangjie5",
+  "schema:cangjie5_express",
+  "dict:cangjie5",
+  "dict:cangjie5.base",
+  "dict:cangjie5.extended",
+  "dict:cangjie5.stem",
+  "dict:cangjie5_char",
+]
 
 [recipes.quick]
 name = "速成"
 source = "rime/rime-quick"
 dependencies = ["prelude", "essay", "cangjie"]
+provides = [
+  "schema:quick5",
+  "dict:quick5",
+  "dict:quick5.supplement",
+]
 
 [recipes.stroke]
 name = "五筆畫"
 source = "rime/rime-stroke"
 dependencies = ["prelude"]
+provides = [
+  "schema:stroke",
+  "dict:stroke",
+]
 
 [recipes.array]
 name = "行列三十"
 source = "rime/rime-array"
 dependencies = ["prelude"]
+provides = [
+  "schema:array30",
+  "schema:array30_query",
+  "schema:array30_wsymbols",
+  "dict:array30",
+  "dict:array30_emoji",
+  "dict:array30_main",
+  "dict:array30_phrases",
+  "dict:array30_query",
+  "dict:array30_wsymbols",
+]
 
 [recipes.cantonese]
 name = "粵語拼音"
 source = "rime/rime-cantonese"
 dependencies = ["prelude"]
+provides = [
+  "schema:jyut6ping3",
+  "schema:jyut6ping3_ipa",
+  "dict:jyut6ping3",
+  "dict:jyut6ping3.chars",
+  "dict:jyut6ping3.lettered",
+  "dict:jyut6ping3.maps",
+  "dict:jyut6ping3.phrase",
+  "dict:jyut6ping3.words",
+  "config:symbols_cantonese",
+  "opencc:t2hkf.json",
+]
 
 [recipes.combo-pinyin]
 name = "宮保拼音"
 source = "rime/rime-combo-pinyin"
 dependencies = ["prelude", "essay", "luna-pinyin"]
+provides = [
+  "schema:combo_pinyin",
+  "schema:combo_pinyin_split",
+  "schema:combo_pinyin_tone",
+  "schema:combo_pinyin_tone_aux",
+  "config:combo_pinyin_rules",
+]
 
 [recipes.double-pinyin]
 name = "雙拼"
 source = "rime/rime-double-pinyin"
 dependencies = ["prelude", "essay", "luna-pinyin"]
+provides = [
+  "schema:double_pinyin",
+  "schema:double_pinyin_abc",
+  "schema:double_pinyin_flypy",
+  "schema:double_pinyin_mspy",
+  "schema:double_pinyin_pyjj",
+  "schema:double_pinyin_st",
+]
 
 [recipes.emoji]
 name = "繪文字"
 source = "rime/rime-emoji"
+provides = [
+  "config:emoji_suggestion",
+  "opencc:emoji.json",
+]
 
 [recipes.ipa]
 name = "國際音標"
 source = "rime/rime-ipa"
 dependencies = ["prelude"]
+provides = [
+  "schema:ipa_xsampa",
+  "schema:ipa_yunlong",
+  "dict:ipa_xsampa",
+  "dict:ipa_yunlong",
+]
 
 [recipes.jyutping]
 name = "粵拼"
 source = "rime/rime-jyutping"
 dependencies = ["prelude"]
+provides = [
+  "schema:hkcantonese",
+  "schema:jyutping",
+  "schema:yale",
+  "dict:jyutping",
+  "dict:jyutping.lettered",
+  "dict:jyutping.phrase",
+]
 
 [recipes.middle-chinese]
 name = "中古漢語拼音"
 source = "rime/rime-middle-chinese"
 dependencies = ["prelude"]
+provides = [
+  "schema:sampheng",
+  "schema:zyenpheng",
+  "dict:zyenpheng",
+]
 
 [recipes.pinyin-simp]
 name = "袖珍簡化字拼音"
 source = "rime/rime-pinyin-simp"
 dependencies = ["prelude"]
+provides = [
+  "schema:pinyin_simp",
+  "dict:pinyin_simp",
+]
 
 [recipes.scj]
 name = "快速倉頡"
 source = "rime/rime-scj"
 dependencies = ["prelude", "essay"]
+provides = [
+  "schema:scj6",
+  "dict:scj6",
+]
 
 [recipes.soutzoe]
 name = "蘇州吳語"
 source = "rime/rime-soutzoe"
 dependencies = ["prelude"]
+provides = [
+  "schema:soutzoe",
+  "dict:soutzoe",
+]
 
 [recipes.stenotype]
 name = "打字速記"
 source = "rime/rime-stenotype"
 dependencies = ["prelude"]
+provides = [
+  "schema:stenotype",
+]
 
 [recipes.wubi]
 name = "五筆字型"
 source = "rime/rime-wubi"
 dependencies = ["prelude"]
+provides = [
+  "schema:wubi86",
+  "schema:wubi_pinyin",
+  "schema:wubi_trad",
+  "dict:wubi86",
+]
 
 [recipes.wugniu]
 name = "上海吳語"
 source = "rime/rime-wugniu"
 dependencies = ["prelude"]
+provides = [
+  "schema:wugniu",
+  "schema:wugniu_lopha",
+  "dict:wugniu_lopha",
+]
 
 [recipes.octagram]
 name = "八股文語言模型"
@@ -154,6 +287,11 @@ description = "爲輸入方案掛載八股文語法模型 (支持 hant / hans)"
 dependencies = [
   "lotem/rime-octagram-data",
   "lotem/rime-octagram-data@{variant}",
+]
+provides = [
+  "config:grammar",
+  "gram:zh-hant-t-essay-bgw",
+  "gram:zh-hans-t-essay-bgw",
 ]
 
 [recipes.octagram.params]

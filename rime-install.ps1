@@ -17,6 +17,7 @@ try {
 
 $Repo = if ($env:RIME_CLI_REPO) { $env:RIME_CLI_REPO } else { 'lotem/rime-cli' }
 $Version = if ($env:RIME_CLI_VERSION) { $env:RIME_CLI_VERSION } else { 'latest' }
+$MinVersion = [version](if ($env:RIME_CLI_MIN_VERSION) { $env:RIME_CLI_MIN_VERSION } else { '0.2.0' })
 $Workspace = if ($env:RIME_WORKSPACE) { $env:RIME_WORKSPACE } else { Join-Path $env:USERPROFILE '.rime' }
 $BinDir = if ($env:RIME_BIN_DIR) { $env:RIME_BIN_DIR } else { Join-Path $Workspace 'bin' }
 $RimeExe = Join-Path $BinDir 'rime.exe'
@@ -152,8 +153,8 @@ function Show-NextSteps {
     Write-Host 'Quick start:'
     Write-Host '  rime env                                         # check workspace & detected Rime frontends'
     Write-Host '  rime list                                        # browse available recipes'
-    Write-Host '  rime install --select --deploy --frontend auto   # interactive recipe menu'
-    Write-Host '  rime install :preset --deploy --frontend auto    # install & deploy preset schemas'
+    Write-Host '  rime install --select --frontend auto --deploy   # interactive recipe menu (in-place + reload frontend)'
+    Write-Host '  rime install :preset --frontend auto --deploy    # install preset schemas & reload frontend'
     Write-Host ''
     Write-Host 'To update rime-cli later:'
     Write-Host '  irm https://raw.githubusercontent.com/rime/plum/master/rime-install.ps1 | iex'
@@ -168,26 +169,48 @@ function Test-RimeSubcommand([string]$Token) {
     return $subcommands -contains $Token
 }
 
+function Get-InstalledRimeVersion {
+    try {
+        $verLine = (& $RimeExe --version 2>$null | Select-Object -First 1)
+        if ($verLine -match '(\d+\.\d+\.\d+)') {
+            return [version]$Matches[1]
+        }
+    } catch {
+    }
+    return $null
+}
+
+function Ensure-RimeMinVersion {
+    $curVer = Get-InstalledRimeVersion
+    if (-not $curVer -or ($curVer -ge $MinVersion)) {
+        return
+    }
+
+    if (-not $env:no_update) {
+        Write-PlumInfo "Detected rime-cli $curVer ($RimeExe); upgrading to >= $MinVersion ..."
+        Install-RimeCli
+        $curVer = Get-InstalledRimeVersion
+        if (-not $curVer -or ($curVer -ge $MinVersion)) {
+            return
+        }
+    }
+
+    Write-Error ("Detected rime-cli $curVer ($RimeExe), but this script requires >= $MinVersion. " +
+        "Please upgrade first: '.\rime-install.ps1 --update' or " +
+        "'irm https://raw.githubusercontent.com/rime/plum/master/rime-install.ps1 | iex'")
+    exit 1
+}
+
 function Ensure-RimeInstalled {
     if (-not (Test-Path $RimeExe) -or ($env:RIME_CLI_UPDATE -eq '1')) {
         Install-RimeCli
     }
+    Ensure-RimeMinVersion
     $normBin = $BinDir.TrimEnd('\')
     $sessionParts = ($env:Path -split ';') | Where-Object { $_ -ne '' }
     if (-not ($sessionParts | Where-Object { $_.TrimEnd('\') -ieq $normBin })) {
         $env:Path = "$BinDir;$env:Path"
     }
-}
-
-function Resolve-FrontendDir([string]$Frontend) {
-    try {
-        $dir = (& $RimeExe -q env --frontend $Frontend TARGET_DIR 2>$null | Select-Object -First 1)
-        if ($LASTEXITCODE -eq 0 -and $dir) {
-            return $dir.Trim()
-        }
-    } catch {
-    }
-    return $null
 }
 
 if ($args.Count -eq 0) {
@@ -237,19 +260,11 @@ if ($env:no_update) {
     $rimeArgs += '--no-download'
 }
 if ($env:rime_dir) {
-    $rimeArgs += @('--source-dir', $env:rime_dir)
+    $rimeArgs += @('--source-dir', $env:rime_dir, '--staging-dir', $env:rime_dir, '--target-dir', $env:rime_dir)
 } elseif ($env:rime_frontend) {
     $fe = ($env:rime_frontend -split '/')[-1]
-    $feDir = Resolve-FrontendDir $fe
-    if ($feDir) {
-        $rimeArgs += @('--source-dir', $feDir)
-    }
     $rimeArgs += @('--frontend', $fe)
 } else {
-    $feDir = Resolve-FrontendDir 'auto'
-    if ($feDir) {
-        $rimeArgs += @('--source-dir', $feDir)
-    }
     $rimeArgs += @('--frontend', 'auto')
 }
 $rimeArgs += $args
