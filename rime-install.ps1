@@ -17,7 +17,7 @@ try {
 
 $Repo = if ($env:RIME_CLI_REPO) { $env:RIME_CLI_REPO } else { 'lotem/rime-cli' }
 $Version = if ($env:RIME_CLI_VERSION) { $env:RIME_CLI_VERSION } else { 'latest' }
-$MinVersion = [version](if ($env:RIME_CLI_MIN_VERSION) { $env:RIME_CLI_MIN_VERSION } else { '0.2.0' })
+$MinVersion = [version](if ($env:RIME_CLI_MIN_VERSION) { $env:RIME_CLI_MIN_VERSION } else { '0.2.1' })
 $Workspace = if ($env:RIME_WORKSPACE) { $env:RIME_WORKSPACE } else { Join-Path $env:USERPROFILE '.rime' }
 $BinDir = if ($env:RIME_BIN_DIR) { $env:RIME_BIN_DIR } else { Join-Path $Workspace 'bin' }
 $RimeExe = Join-Path $BinDir 'rime.exe'

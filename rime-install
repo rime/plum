@@ -4,7 +4,7 @@ set -euo pipefail
 
 RIME_CLI_REPO="${RIME_CLI_REPO:-lotem/rime-cli}"
 RIME_CLI_VERSION="${RIME_CLI_VERSION:-latest}"
-RIME_CLI_MIN_VERSION="${RIME_CLI_MIN_VERSION:-0.2.0}"
+RIME_CLI_MIN_VERSION="${RIME_CLI_MIN_VERSION:-0.2.1}"
 RIME_WORKSPACE="${RIME_WORKSPACE:-${HOME}/.rime}"
 RIME_BIN_DIR="${RIME_BIN_DIR:-${RIME_WORKSPACE}/bin}"
 plum_repo="${plum_repo:-rime/plum}"
