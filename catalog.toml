@@ -315,4 +315,4 @@ schema = { required = true, description = "目標輸入方案標識" }
 variant = { default = "hant", values = ["hant", "hans"], description = "字形變體" }
 
 [[recipes.octagram.steps]]
-patch = { config = "{schema}", key = "grammar", value = "{__include: grammar:/{variant}}" }
+patch = { config = "{schema}", key = "__include", value = "grammar:/{variant}" }
