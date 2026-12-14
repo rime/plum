@@ -25,8 +25,9 @@ dependencies = [
 
 [recipes.community-chinese]
 name = "社區漢語配方集"
-description = "各類漢語輸入方案 (官話, 粵語, 吳語, 客語, 閩語, 湘語, 古音與形碼)"
+description = "各類漢語輸入方案 (拼音, 官話, 粵語, 吳語, 客語, 閩語, 湘語, 古音與形碼)"
 dependencies = [
+  ":community-pinyin",
   ":community-mandarin",
   ":community-cantonese",
   ":community-wu",
@@ -37,9 +38,9 @@ dependencies = [
   ":community-shape",
 ]
 
-[recipes.community-mandarin]
-name = "社區官話配方集"
-description = "官話及普通話輸入方案"
+[recipes.community-pinyin]
+name = "社區拼音配方集"
+description = "普通話拼音及衍生方案"
 dependencies = [
   "luna-pinyin",
   "double-pinyin",
@@ -49,11 +50,17 @@ dependencies = [
   "combo-pinyin",
   "stenotype",
   "c2h6-pinyin",
-  "zhung",
   "xiaobai-simp",
   "handarin",
-  "shupin",
   "combo-pinyin-steno",
+]
+
+[recipes.community-mandarin]
+name = "社區官話配方集"
+description = "官話方言輸入方案"
+dependencies = [
+  "zhung",
+  "shupin",
 ]
 
 [recipes.community-cantonese]
@@ -171,15 +178,44 @@ dependencies = [
 ]
 
 # ============================================================================
-# 漢語 · 官話
+# 漢語 · 拼音
 # ============================================================================
 
 [recipes.c2h6-pinyin]
 name = "乙烷拼音"
 source = "lotem/rime-c2h6-pinyin"
-category = "chinese/mandarin"
 license = "LGPL-3.0-only"
 provides = ["schema:c2h6_pinyin"]
+
+[recipes.xiaobai-simp]
+name = "小白T9"
+source = "xiaobai9978/rime-xiaobai_simp"
+provides = ["schema:xiaobai_simp"]
+
+[recipes.handarin]
+name = "韓官話"
+source = "picado-tv/rime-handarin"
+license = "GPL-3.0-only"
+dependencies = ["luna-pinyin"]
+provides = ["schema:handarin"]
+
+[recipes.combo-pinyin-steno]
+name = "宮保並擊術"
+source = "lotem/rime-combo-pinyin-steno"
+dependencies = [
+  "luna-pinyin",
+  "essay",
+  "combo-pinyin",
+]
+provides = [
+  "schema:combo_pinyin_steno",
+  "dict:combo_pinyin_steno",
+  "dict:combo_pinyin_steno.briefs",
+]
+
+# ============================================================================
+# 漢語 · 官話
+# ============================================================================
 
 [recipes.zhung]
 name = "中原官話"
@@ -194,20 +230,6 @@ provides = [
   "schema:zhung_transcript",
 ]
 
-[recipes.xiaobai-simp]
-name = "小白T9"
-source = "xiaobai9978/rime-xiaobai_simp"
-category = "chinese/mandarin"
-provides = ["schema:xiaobai_simp"]
-
-[recipes.handarin]
-name = "韓官話"
-source = "picado-tv/rime-handarin"
-category = "chinese/mandarin"
-license = "GPL-3.0-only"
-dependencies = ["luna-pinyin"]
-provides = ["schema:handarin"]
-
 [recipes.shupin]
 name = "蜀拼"
 source = "Papnas/shupin"
@@ -221,20 +243,6 @@ provides = [
   "schema:shupin_libin",
   "schema:shupin_tongyin",
   "schema:shupin_zigong",
-]
-
-[recipes.combo-pinyin-steno]
-name = "宮保並擊術"
-source = "lotem/rime-combo-pinyin-steno"
-dependencies = [
-  "luna-pinyin",
-  "essay",
-  "combo-pinyin",
-]
-provides = [
-  "schema:combo_pinyin_steno",
-  "dict:combo_pinyin_steno",
-  "dict:combo_pinyin_steno.briefs",
 ]
 
 # ============================================================================
