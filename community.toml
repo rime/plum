@@ -1,0 +1,500 @@
+# 東風破 /plum/ 社區配方名錄 (供 rime-plum / rime-cli 讀取)
+# 收錄社區維護的第三方輸入方案與方案集, 與官方名錄 catalog.toml 分離維護.
+# 可在 ~/.rime/config.toml 中直接掛載倉庫內名錄, 例如:
+#   catalogs = ["rime/plum", "rime/plum:community.toml"]
+# 或臨時通過命令行 -c/--catalog 參數加載 (無需修改配置):
+#   rime -c rime/plum:community.toml list :community
+#   rime -c rime/plum:community.toml list :community-shape
+#   rime -c rime/plum:community.toml install ice --deploy --frontend auto
+
+# ============================================================================
+# 社區分類配方集
+# ============================================================================
+
+[recipes.community]
+name = "社區配方集"
+description = "全量社區收錄配方集 (按語言與輸入法分類彙總)"
+dependencies = [
+  ":community-chinese",
+  ":community-collection",
+  ":community-english",
+  ":community-japanese",
+  ":community-korean",
+  ":community-other",
+]
+
+[recipes.community-chinese]
+name = "社區漢語配方集"
+description = "各類漢語輸入方案 (官話, 粵語, 吳語, 客語, 閩語, 湘語, 古音與形碼)"
+dependencies = [
+  ":community-mandarin",
+  ":community-cantonese",
+  ":community-wu",
+  ":community-hakka",
+  ":community-hokkien",
+  ":community-xiang",
+  ":community-old",
+  ":community-shape",
+]
+
+[recipes.community-mandarin]
+name = "社區官話配方集"
+description = "官話及普通話輸入方案"
+dependencies = [
+  "luna-pinyin",
+  "double-pinyin",
+  "pinyin-simp",
+  "terra-pinyin",
+  "bopomofo",
+  "combo-pinyin",
+  "stenotype",
+  "c2h6-pinyin",
+  "zhung",
+  "xiaobai-simp",
+  "handarin",
+  "shupin",
+]
+
+[recipes.community-cantonese]
+name = "社區粵語配方集"
+description = "粵語輸入方案"
+dependencies = [
+  "cantonese",
+  "naamning-jyutping",
+]
+
+[recipes.community-wu]
+name = "社區吳語配方集"
+description = "吳語輸入方案"
+dependencies = [
+  "wugniu",
+  "soutzoe",
+]
+
+[recipes.community-hakka]
+name = "社區客語配方集"
+description = "客家話輸入方案"
+dependencies = [
+  "hakka",
+]
+
+[recipes.community-hokkien]
+name = "社區閩語配方集"
+description = "閩語與潮語輸入方案"
+dependencies = [
+  "dieghv",
+]
+
+[recipes.community-xiang]
+name = "社區湘語配方集"
+description = "湘語輸入方案"
+dependencies = [
+  "sautungva",
+]
+
+[recipes.community-old]
+name = "社區古音配方集"
+description = "中古音, 上古音與歷史音韻輸入方案"
+dependencies = [
+  "middle-chinese",
+  "dungfungpuo",
+  "nieh-ched",
+  "oc-collections",
+]
+
+[recipes.community-shape]
+name = "社區形碼配方集"
+description = "字形, 五筆, 倉頡, 行列, 音形與並擊形碼輸入方案"
+dependencies = [
+  "wubi",
+  "cangjie",
+  "stroke",
+  "array",
+  "scj",
+  "quick",
+  "wubi86-jidian",
+  "zhengma",
+  "wubi98",
+  "linguistic-wubi",
+  "guhuwubi",
+  "jiandao",
+  "openfly",
+  "kmm",
+  "huma",
+  "zrm",
+  "keydo",
+  "zong",
+  "moran",
+  "radical-pinyin",
+]
+
+[recipes.community-collection]
+name = "社區綜合方案集"
+description = "社區維護的綜合輸入方案集"
+dependencies = [
+  "ice",
+]
+
+[recipes.community-english]
+name = "社區英語配方集"
+description = "英語輸入方案"
+dependencies = [
+  "english",
+]
+
+[recipes.community-japanese]
+name = "社區日語配方集"
+description = "日語輸入方案"
+dependencies = [
+  "kana",
+  "kappajp",
+]
+
+[recipes.community-korean]
+name = "社區韓語配方集"
+description = "韓語輸入方案"
+dependencies = [
+  "hangul",
+]
+
+[recipes.community-other]
+name = "社區其他配方集"
+description = "其他輸入方案"
+dependencies = [
+  "ipa",
+  "bopomofo-script",
+]
+
+# ============================================================================
+# 漢語 · 官話
+# ============================================================================
+
+[recipes.c2h6-pinyin]
+name = "乙烷拼音"
+source = "lotem/rime-c2h6-pinyin"
+category = "chinese/mandarin"
+license = "LGPL-3.0-only"
+provides = ["schema:c2h6_pinyin"]
+
+[recipes.zhung]
+name = "中原官話"
+source = "lotem/rime-zhung"
+category = "chinese/mandarin"
+provides = [
+  "schema:zhung",
+  "schema:zhung_42",
+  "schema:zhung_combo",
+  "schema:zhung_combo_transcript",
+  "schema:zhung_stenotype",
+  "schema:zhung_transcript",
+]
+
+[recipes.xiaobai-simp]
+name = "小白T9"
+source = "xiaobai9978/rime-xiaobai_simp"
+category = "chinese/mandarin"
+provides = ["schema:xiaobai_simp"]
+
+[recipes.handarin]
+name = "韓官話"
+source = "picado-tv/rime-handarin"
+category = "chinese/mandarin"
+license = "GPL-3.0-only"
+dependencies = ["luna-pinyin"]
+provides = ["schema:handarin"]
+
+[recipes.shupin]
+name = "蜀拼"
+source = "Papnas/shupin"
+category = "chinese/mandarin"
+license = "GPL-3.0-only"
+provides = [
+  "schema:shupin_cendu",
+  "schema:shupin_cendu_9key",
+  "schema:shupin_congqin",
+  "schema:shupin_guiyang",
+  "schema:shupin_libin",
+  "schema:shupin_tongyin",
+  "schema:shupin_zigong",
+]
+
+# ============================================================================
+# 漢語 · 粵語
+# ============================================================================
+
+[recipes.naamning-jyutping]
+name = "南寧話"
+source = "leimaau/naamning_jyutping"
+category = "chinese/cantonese"
+license = "MIT"
+provides = [
+  "schema:naamning_baakwaa",
+  "schema:naamning_baakwaa_ipa",
+  "schema:naamning_bingwaa",
+  "schema:naamning_bingwaa_ipa",
+]
+
+# ============================================================================
+# 漢語 · 客語
+# ============================================================================
+
+[recipes.hakka]
+name = "客語"
+source = "syndict/hakka"
+category = "chinese/hakka"
+provides = [
+  "schema:hakka",
+  "schema:hakka_meixian",
+]
+
+# ============================================================================
+# 漢語 · 閩語
+# ============================================================================
+
+[recipes.dieghv]
+name = "潮語拼音"
+source = "kahaani/dieghv"
+category = "chinese/hokkien"
+license = "GPL-3.0-only"
+provides = [
+  "schema:dieziu",
+  "schema:dioion",
+  "schema:gekion",
+  "schema:riaupeng",
+  "schema:suantau",
+  "schema:tenghai",
+]
+
+# ============================================================================
+# 漢語 · 湘語
+# ============================================================================
+
+[recipes.sautungva]
+name = "湘語邵東話拼音"
+source = "AlfredLouis00/rime-Sautungva"
+category = "chinese/xiang"
+license = "GPL-3.0-only"
+provides = [
+  "schema:sautungva",
+  "schema:sautungva_beta",
+  "schema:sautungva_phinin",
+  "schema:sautungva_cyrillic",
+]
+
+# ============================================================================
+# 漢語 · 古音
+# ============================================================================
+
+[recipes.dungfungpuo]
+name = "東風破"
+source = "lotem/rime-dungfungpuo"
+category = "chinese/old"
+provides = ["schema:dungfungpuo"]
+
+[recipes.nieh-ched]
+name = "爾切羅馬字"
+source = "rime-aca/rime-nieh-ched"
+category = "chinese/old"
+provides = ["schema:njerchet"]
+
+[recipes.oc-collections]
+name = "上古音方案集"
+source = "Hulenkius/RIME_OC_collections"
+category = "chinese/old"
+provides = [
+  "schema:OC_msoegDK",
+  "schema:OC_msoeg",
+  "schema:OC_baxter-sagart",
+  "schema:OC_starostinLO",
+  "schema:OC_starostinTK",
+  "schema:OC_schuesslerOC",
+  "schema:OC_schuesslerLHC",
+  "schema:OC_zhengzhang",
+  "schema:OC_baxter1992",
+  "schema:OC_wangli",
+  "schema:OC_lifanggui",
+  "schema:OC_zhoufagao",
+]
+
+# ============================================================================
+# 漢語 · 形碼
+# ============================================================================
+
+[recipes.wubi86-jidian]
+name = "86五筆極點"
+source = "KyleBing/rime-wubi86-jidian"
+category = "chinese/shape"
+license = "Apache-2.0"
+provides = [
+  "schema:numbers",
+  "schema:pinyin_simp",
+  "schema:wubi86_jidian",
+  "schema:wubi86_jidian_pinyin",
+  "schema:wubi86_jidian_trad",
+  "schema:wubi86_jidian_trad_pinyin",
+]
+
+[recipes.zhengma]
+name = "鄭碼"
+source = "lotem/rime-zhengma"
+category = "chinese/shape"
+license = "GPL-3.0-only"
+provides = ["schema:zhengma"]
+
+[recipes.wubi98]
+name = "98五筆"
+source = "lotem/rime-wubi98"
+category = "chinese/shape"
+provides = ["schema:wubi98"]
+
+[recipes.linguistic-wubi]
+name = "大字符集五筆"
+source = "lotem/rime-linguistic-wubi"
+category = "chinese/shape"
+provides = ["schema:linguistic_wubi"]
+
+[recipes.guhuwubi]
+name = "孤狐五筆"
+source = "lotem/rime-guhuwubi"
+category = "chinese/shape"
+provides = ["schema:guhuwubi"]
+
+[recipes.jiandao]
+name = "星空鍵道"
+source = "amorphobia/rime-jiandao@release"
+category = "chinese/shape"
+provides = ["schema:jiandao"]
+
+[recipes.openfly]
+name = "OpenFly"
+source = "amorphobia/openfly"
+category = "chinese/shape"
+provides = ["schema:openfly"]
+
+[recipes.kmm]
+name = "空明碼"
+source = "miounet/rime-kmm"
+category = "chinese/shape"
+tags = ["chord"]
+provides = ["schema:kongmingma"]
+
+[recipes.huma]
+name = "虎碼"
+source = "0ZDragon/rime-huma"
+category = "chinese/shape"
+provides = [
+  "schema:tiger",
+  "schema:tigress",
+]
+
+[recipes.zrm]
+name = "自然碼+輔碼"
+source = "bigshans/rime-zrm"
+category = "chinese/shape"
+license = "GPL-3.0-only"
+provides = ["schema:zrm_pinyin"]
+
+[recipes.keydo]
+name = "鍵道·我流"
+source = "pingshunhuangalex/rime-keydo"
+category = "chinese/shape"
+tags = ["lua"]
+license = "GPL-3.0-only"
+provides = ["schema:keydo"]
+
+[recipes.zong]
+name = "四角號碼"
+source = "zongxinbo/rime-zong"
+category = "chinese/shape"
+provides = ["schema:sjhm"]
+
+[recipes.moran]
+name = "魔改自然碼"
+source = "ksqsf/rime-moran"
+category = "chinese/shape"
+provides = [
+  "schema:moran",
+  "schema:moran_sentence",
+  "schema:moran_fixed",
+]
+
+[recipes.radical-pinyin]
+name = "部件拆字"
+source = "mirtlecn/rime-radical-pinyin"
+category = "chinese/shape"
+license = "LGPL-3.0-only"
+provides = ["schema:radical_pinyin"]
+
+# ============================================================================
+# 綜合方案集
+# ============================================================================
+
+[recipes.ice]
+name = "霧凇拼音"
+source = "iDvel/rime-ice"
+category = "collection"
+tags = ["lua"]
+license = "GPL-3.0-only"
+provides = [
+  "schema:double_pinyin",
+  "schema:double_pinyin_abc",
+  "schema:double_pinyin_flypy",
+  "schema:double_pinyin_mspy",
+  "schema:double_pinyin_ziguang",
+  "schema:liangfen",
+  "schema:melt_eng",
+  "schema:rime_ice",
+]
+
+# ============================================================================
+# 英語
+# ============================================================================
+
+[recipes.english]
+name = "English"
+source = "sdadonkey/rime-english"
+category = "english"
+tags = ["lua"]
+provides = ["schema:english"]
+
+# ============================================================================
+# 日語
+# ============================================================================
+
+[recipes.kana]
+name = "假名"
+source = "lotem/rime-kana"
+category = "japanese"
+provides = ["schema:kana"]
+
+[recipes.kappajp]
+name = "河童五筆"
+source = "momijineko/Rime-KappaJP"
+category = "japanese"
+license = "MIT"
+provides = [
+  "schema:KappaJP",
+  "schema:KappaJP_fluency",
+]
+
+# ============================================================================
+# 韓語
+# ============================================================================
+
+[recipes.hangul]
+name = "도한글"
+source = "picado-tv/rime-hangul"
+category = "korean"
+license = "GPL-3.0-only"
+dependencies = ["handarin"]
+provides = ["schema:hangul"]
+
+# ============================================================================
+# 其他
+# ============================================================================
+
+[recipes.bopomofo-script]
+name = "注音文"
+source = "lotem/rime-bopomofo-script"
+category = "other"
+provides = ["schema:bopomofo_script"]

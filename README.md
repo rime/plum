@@ -1,277 +1,108 @@
-<meta charset="UTF-8">
-
 # 東風破 /plum/
 
-Rime configuration manager and input schema repository
+[中州韻輸入法引擎（Rime）](https://rime.im) 的配置管理器與輸入方案名錄，由 [rime-cli](https://github.com/lotem/rime-cli)（`rime-plum`）驅動，一鍵安裝、編譯與部署輸入方案。
 
-## Project home
+*Rime configuration manager and input schema catalog, powered by [rime-cli](https://github.com/lotem/rime-cli).*
 
-[rime.im](https://rime.im)
+## 快速上手
 
-## Introduction
-
-**/plum/** is a configuration manager for [Rime](https://rime.im) input method engine.
-
-/// **東風破** 是 [中州韻輸入法引擎](https://rime.im) 的配置管理工具。///
-
-It's designed for Rime users to install and update the default configuration and a collection
-of data packages maintained by [Rime Developers](https://github.com/rime).
-
-It also works perfectly well with personal configuration hosted on GitHub and input schema packages
-from third-party developers.
-
-A **Rime input schema** (**Rime 輸入方案**) defines the rules of a specific "input method", or in technical terms
-how user input sequences are interpreted by the Rime input method engine.
-It consists of a configuration file named `<schema_id>.schema.yaml`, and usually an optional
-**Rime dictionary** (**韻書**) file named `*.dict.yaml`.
-
-A package may contain one or several interrelated input schemata and their affiliated Rime dictionaries.
-A package is also good for publishing general configuration files and data files used by Rime.
-
-In /plum/ terms, a re-usable piece of configuration is known as a **recipe** (**配方**), denoted by the "℞" symbol.
-
-A data package itself can be a recipe, this is the common case.
-In the future, /plum/ will support more fine-grained recipes that allow you to select what to install from a package,
-or even take parameters like the target input schema to customize.
-
-## Packages
-
-This is an index of the packages maintained by Rime Developers as separate projects.
-
-These packages aim to offer a sensible default configuration for most users, and support various
-Chinese input methods including those based on modern dialects and historical Chinese phonology.
-
-/// **配方一覽** ///
-
-### Essentials
-
-  - ℞ [`prelude`](https://github.com/rime/rime-prelude): 基礎配置 / the prelude package, providing Rime's default settings
-  - ℞ [`essay`](https://github.com/rime/rime-essay): 八股文 / a shared vocabulary and language model
-
-### Phonetic-based input methods
-
-Modern Standard Mandarin
-
-  - ℞ [`luna-pinyin`](https://github.com/rime/rime-luna-pinyin): 朙月拼音 / Pinyin input method for Traditional Chinese
-  - ℞ [`terra-pinyin`](https://github.com/rime/rime-terra-pinyin): 地球拼音 / School-taught Pinyin, with tone marks
-  - ℞ [`bopomofo`](https://github.com/rime/rime-bopomofo): 注音 / Zhuyin (aka. Bopomofo)
-  - ℞ [`pinyin-simp`](https://github.com/rime/rime-pinyin-simp): 袖珍簡化字拼音
-
-Derivatives of Pinyin
-
-  - ℞ [`double-pinyin`](https://github.com/rime/rime-double-pinyin): 雙拼 / Double Pinyin (ZiRanMa, ABC, flyPY, MSPY, PYJJ variants)
-  - ℞ [`combo-pinyin`](https://github.com/rime/rime-combo-pinyin): 宮保拼音 / [Combo Pinyin](https://github.com/rime/home/wiki/ComboPinyin), a chord-typing input method
-  - ℞ [`stenotype`](https://github.com/rime/rime-stenotype): 打字速記法 / a stenographic system derived from ABC Easy Shorthand
-
-Other modern varieties of Chinese
-
-  - ℞ [`cantonese`](https://github.com/rime/rime-cantonese): 粵語拼音 / Cantonese
-  - ℞ [`jyutping`](https://github.com/rime/rime-jyutping): 粵拼（無聲調） / Cantonese (without tones)
-  - ℞ [`wugniu`](https://github.com/rime/rime-wugniu): 上海吳語 / Wu (Shanghainese)
-  - ℞ [`soutzoe`](https://github.com/rime/rime-soutzoe): 蘇州吳語 / Wu (Suzhounese)
-
-Middle Chinese
-
-  - ℞ [`middle-chinese`](https://github.com/rime/rime-middle-chinese): 中古漢語拼音 / Middle Chinese Romanization
-
-### Shape-based input methods
-
-  - ℞ [`stroke`](https://github.com/rime/rime-stroke): 五筆畫 / five strokes
-  - ℞ [`cangjie`](https://github.com/rime/rime-cangjie): 倉頡輸入法 / Cangjie input method
-  - ℞ [`quick`](https://github.com/rime/rime-quick): 速成 / Simplified Cangjie
-  - ℞ [`wubi`](https://github.com/rime/rime-wubi): 五筆字型
-  - ℞ [`array`](https://github.com/rime/rime-array): 行列輸入法
-  - ℞ [`scj`](https://github.com/rime/rime-scj): 快速倉頡
-
-### Miscellaneous
-
-  - ℞ [`emoji`](https://github.com/rime/rime-emoji): 繪文字 / input emoji with English or Chinese Pinyin keywords
-  - ℞ [`ipa`](https://github.com/rime/rime-ipa): 國際音標 / International Phonetic Alphabet
-
-## Usage (/plum/ 2.0 -- `rime-cli`)
-
-**/plum/ 2.0** is powered by [rime-cli](https://github.com/lotem/rime-cli) (with the `rime-plum` Rust library) -- a single native tool integrating recipe catalog resolution, dependency planning, offline `librime` dictionary compilation, testing, and cross-platform frontend deployment.
-
-/// **東風破²** 由 [rime-cli](https://github.com/lotem/rime-cli) (`rime-plum`) 驅動, 無需 Rust 工具鏈, 即可從 GitHub Releases 一鍵安裝至 `~/.rime/bin` 並自動配置 `PATH`. ///
+無需安裝 Rust 工具鏈，執行以下腳本即可自動從 GitHub Releases 安裝 `rime` 至 `~/.rime/bin`（Windows 爲 `%USERPROFILE%\.rime\bin`）並配置 `PATH`：
 
 ### macOS & Linux
 
 ```sh
+# 安裝 rime-cli / Install rime-cli
 curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash
-```
 
-Pass extra arguments after `--` to immediately invoke `rime` (or legacy `/plum/` package names) right after installation:
-
-```sh
-# Install rime-cli and immediately open the interactive recipe menu
+# 安裝後立即打開交互式選單並部署 / Install and launch interactive menu
 curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash -s -- install --select --deploy --frontend auto
-
-# Install rime-cli and install preset schema source files into the detected frontend directory
-curl -fsSL https://raw.githubusercontent.com/rime/plum/master/rime-install | bash -s -- :preset
 ```
 
-> **Linux note**: The prebuilt Linux binary dynamically links against system `librime`. Install `librime` from your distribution package manager if not already present (e.g. `sudo apt install librime1`, `sudo pacman -S librime`, or `sudo dnf install librime`).
+> **Linux 提示**：預編譯二進制動態鏈接系統 `librime`，請先安裝（如 `sudo apt install librime1`、`sudo pacman -S librime` 或 `sudo dnf install librime`）。
 
-### Quick start with `rime`
+### Windows (PowerShell)
 
-Once installed to `~/.rime/bin`:
+```powershell
+# 安裝 rime.exe 至 %USERPROFILE%\.rime\bin / Install rime.exe
+irm https://raw.githubusercontent.com/rime/plum/master/rime-install.ps1 | iex
+```
+
+> 小狼毫（[Weasel](https://rime.im/download/#windows) 0.11+）「輸入法設定 → 獲取更多輸入方案」與 `rime-install.bat` 亦已無縫對接 `rime.exe`。
+
+### 常用命令
 
 ```sh
-# Inspect workspace (~/.rime), staging paths, and auto-detected Rime frontends
+# 查看工作區與已探測的輸入法前端 / Inspect workspace and detected frontends
 rime env
 
-# Browse recipes in the active catalog
+# 瀏覽可用配方 / Browse recipes in the active catalog
 rime list
 rime list -l :preset
 
-# Interactive multi-select menu (arrow keys, space to toggle, / to filter)
+# 交互式多選安裝並自動部署（方向鍵、空白鍵勾選、/ 篩選）/ Interactive multi-select install & deploy
 rime install --select --deploy --frontend auto
 
-# Install & deploy preset or individual schemas (with space-separated params)
+# 安裝預設方案集或指定配方（以空白分隔參數）/ Install preset or specific recipes
 rime install :preset --deploy --frontend auto
 rime install prelude luna-pinyin :octagram schema=luna_pinyin variant=hans --deploy --frontend auto
 
-# Preview execution plan without modifying files
+# 預覽執行計劃而不修改檔案 / Dry-run without modifying files
 rime install --dry-run :preset
 ```
 
-### Live official catalog (`catalog.toml`)
+## 配方名錄
 
-This repository ships [catalog.toml](catalog.toml) as the upstream official recipe catalog for `/plum/ 2.0`. `rime-cli` works offline-first with a built-in snapshot; to follow upstream catalog updates from `rime/plum`, add the following to `~/.rime/config.toml`:
+- **官方名錄**：[catalog.toml](catalog.toml)（`rime-cli` 內置離線快照；在 `~/.rime/config.toml` 加入下方配置即可跟隨上游更新）。
+- **社區名錄**：[community.toml](community.toml)（收錄社區維護的第三方方案，按語言與輸入法提供 `:community`、`:community-chinese`、`:community-shape` 等分類集合，與官方名錄分離維護）。
 
 ```toml
-catalogs = ["rime/plum"]
+# ~/.rime/config.toml
+catalogs = [
+  "rime/plum",
+  "rime/plum:community.toml", # 啓用社區名錄 / Community catalog
+]
 
 [profile.default]
 frontend = "auto"
 ```
 
-You can also reference sub-recipes directly from this repository, e.g. `rime install rime/plum:extra --deploy`.
+亦可通過 `-c/--catalog` 臨時加載社區名錄（例如 `rime -c rime/plum:community.toml list :community`、`rime -c rime/plum:community.toml install ice --deploy --frontend auto`），或直接引用倉庫子配方（例如 `rime install rime/plum:extra --deploy`）。
 
-### Updating `rime-cli` & Legacy `/plum/` v1 compatibility
+### 官方配方一覽
 
-Re-run the one-liner (or `bash rime-install cli` / `bash rime-install plum` / `bash rime-install --update`) at any time to install or update `rime-cli` to the latest GitHub Release (`plum` also runs `git pull` on a local `plum` checkout).
+| 分類 | 配方（℞） |
+| --- | --- |
+| **基礎套件** | [`prelude`](https://github.com/rime/rime-prelude) 基礎配置 · [`essay`](https://github.com/rime/rime-essay) 八股文詞庫 |
+| **官話音碼** | [`luna-pinyin`](https://github.com/rime/rime-luna-pinyin) 朙月拼音 · [`terra-pinyin`](https://github.com/rime/rime-terra-pinyin) 地球拼音 · [`bopomofo`](https://github.com/rime/rime-bopomofo) 注音 · [`pinyin-simp`](https://github.com/rime/rime-pinyin-simp) 袖珍簡化字拼音 |
+| **拼音衍生** | [`double-pinyin`](https://github.com/rime/rime-double-pinyin) 雙拼 · [`combo-pinyin`](https://github.com/rime/rime-combo-pinyin) 宮保拼音 · [`stenotype`](https://github.com/rime/rime-stenotype) 打字速記 |
+| **方言與古音** | [`cantonese`](https://github.com/rime/rime-cantonese) 粵語拼音 · [`jyutping`](https://github.com/rime/rime-jyutping) 粵拼 · [`wugniu`](https://github.com/rime/rime-wugniu) 上海吳語 · [`soutzoe`](https://github.com/rime/rime-soutzoe) 蘇州吳語 · [`middle-chinese`](https://github.com/rime/rime-middle-chinese) 中古漢語拼音 |
+| **形碼** | [`stroke`](https://github.com/rime/rime-stroke) 五筆畫 · [`cangjie`](https://github.com/rime/rime-cangjie) 倉頡五代 · [`quick`](https://github.com/rime/rime-quick) 速成 · [`wubi`](https://github.com/rime/rime-wubi) 五筆字型 · [`array`](https://github.com/rime/rime-array) 行列三十 · [`scj`](https://github.com/rime/rime-scj) 快速倉頡 |
+| **其他** | [`emoji`](https://github.com/rime/rime-emoji) 繪文字 · [`ipa`](https://github.com/rime/rime-ipa) 國際音標 |
 
-Existing `rime-install` invocations and environment variables remain supported:
-- Legacy arguments (`:preset`, `:extra`, `:all`, `--select`, `luna-pinyin`, `user/repo@branch`) are automatically translated to `rime install` without `--deploy` (matching `/plum/` v1's source-only install semantics): `rime_dir` is passed to `--source-dir`, `rime_frontend` (or auto-detected frontend) resolves its user directory as `--source-dir`, and `no_update=1` maps to `--no-download`.
-- Legacy v1-only syntax (`*-packages.conf`, direct URLs, or double-colon YAML recipe options like `emoji:customize:schema=luna_pinyin`) automatically falls back to the preserved `scripts/install-packages.sh`.
-- Set `plum_legacy=1` (Unix) or `set use_plum_v1=1` (Windows) to explicitly invoke the legacy v1 scripts.
+## 更新、舊版兼容與進階選項
 
-<a name="windows"></a>
-## Windows
+- **更新**：重新執行一鍵安裝命令，或運行 `bash rime-install cli` / `bash rime-install plum`。
+- **舊版 `/plum/` v1 兼容**：`rime-install` / `rime-install.bat` 會自動將常見舊參數（`:preset`、`:extra`、`:all`、`--select`、配方名等）轉交 `rime install`；遇 `*-packages.conf`、雙冒號配方參數或設置 `plum_legacy=1`（Windows 爲 `set use_plum_v1=1`）時自動回退至舊版腳本。
+- **環境變量覆蓋**：`RIME_CLI_REPO`（默認 `lotem/rime-cli`）、`RIME_CLI_VERSION`（默認 `latest`）、`RIME_WORKSPACE`（默認 `~/.rime`）、`RIME_BIN_DIR`（默認 `<RIME_WORKSPACE>/bin`）、`RIME_NO_MODIFY_PATH=1`。
+- **Unix 發行版打包共享數據**（需 `git`、`librime>=1.3`、`opencc>=1.0.2`）：
+  ```sh
+  make && sudo make install   # 下載並安裝共享數據 / Download & install shared data
+  make preset-bin             # 可選：預編譯預設方案二進制 / Optional: prebuild preset binaries
+  ```
 
-### Option 1: PowerShell one-liner (Recommended)
+## 許可證與鳴謝
 
-Run in PowerShell to download the latest `rime.exe` + `rime.dll` into `%USERPROFILE%\.rime\bin` and add it to your User `PATH` (no Git Bash or 7-Zip required for `.zip` releases; falls back to `tar.exe` / `7z` automatically if only `.7z` is present):
+- 本倉庫腳本代碼採用 **LGPLv3** 許可證（詳見 [LICENSE](LICENSE)）；各配方數據包許可證請參見各自倉庫，整體可兼容 **GPLv3**。
+- 鳴謝開源項目：[Android Pinyin IME](https://source.android.com/)、[新酷音 Chewing](http://chewing.im/)、[ibus-table](https://github.com/acevery/ibus-table)、[OpenCC](https://github.com/BYVoid/OpenCC)、[萌典 moedict](https://www.moedict.tw)、[Rime 翰林院](https://github.com/rime-aca)，以及倉頡（朱邦復）、行列（廖明德）、五筆（王永民）、快速倉頡（麥志洪）、中古漢語拼音（古韻）等輸入法作者與全體 [貢獻者](https://github.com/rime/plum/graphs/contributors)。
 
-```powershell
-irm https://raw.githubusercontent.com/rime/plum/master/rime-install.ps1 | iex
-```
+---
 
-/// Windows 用家在 PowerShell 執行以上命令即可一鍵安裝 `rime` 至 `%USERPROFILE%\.rime\bin`, 隨後運行 `rime install --select --deploy --frontend auto` 選擇並部署輸入方案. ///
+## English Overview
 
-### Option 2: Weasel / `rime-install-bootstrap.bat`
+**/plum/ 2.0** installs and manages Rime input schemata via [rime-cli](https://github.com/lotem/rime-cli) (`rime-plum`), handling recipe catalog resolution, dependency planning, offline `librime` compilation, and cross-platform frontend deployment.
 
-For [Weasel](https://rime.im/download/#windows) 0.11+ ("輸入法設定 / 獲取更多輸入方案") or the standalone [bootstrap bundle][bootstrap-bundle]:
-
-- `rime-install-bootstrap.bat` continues to fetch `rime-install.bat` and `rime-install-config.bat` and create a desktop shortcut.
-- Running `rime-install.bat` now installs/updates `rime.exe` to `%USERPROFILE%\.rime\bin` and adds it to `PATH` immediately in the open prompt.
-- Passing recipe arguments (`rime-install :preset`, `rime-install --select`, `rime-install luna-pinyin`) delegates to `rime.exe install` (without `--deploy`), passing `rime_dir` from `rime-install-config.bat` to `--source-dir`.
-- Dragging a local `.zip` package onto the shortcut, passing `*-packages.bat`, or setting `set use_plum_v1=1` continues to work via the preserved legacy batch fallback.
-
-  [bootstrap-bundle]: https://github.com/rime/plum-windows-bootstrap/archive/master.zip
-
-### Environment variable overrides
-
-All installer scripts (`rime-install`, `rime-install.ps1`, `rime-install.bat`) recognize:
-- `RIME_CLI_REPO`: GitHub release repository (default: `lotem/rime-cli`)
-- `RIME_CLI_VERSION`: Release tag or `latest` (default: `latest`)
-- `RIME_WORKSPACE`: Workspace root (default: `~/.rime`)
-- `RIME_BIN_DIR`: Install directory for `rime` and bundled libraries (default: `<RIME_WORKSPACE>/bin`)
-- `RIME_NO_MODIFY_PATH=1`: Skip modifying shell rc / Windows User `PATH`
-
-## Install as shared data
-
-The `Makefile` builds and installs Rime data as a software on Unix systems.
-
-For downstream packagers for the package management systems of the OS, it's recommend to create
-separate packages for the /plum/ configuration manager (possibly named `rime-plum` or `rime-install`)
-and the data package(s) (possibly named `rime-data`, or `rime-data-*` if separated into many)
-created by the make targets.
-
-### Build dependencies
-
-  - git
-  - librime>=1.3 (for `rime_deployer`)
-
-### Run-time dependencies
-
-  - librime>=1.3
-  - opencc>=1.0.2
-
-### Build and install
-
-The default make target uses `git` command to download the latest packages from GitHub.
-
-```sh
-make
-sudo make install
-```
-
-You can optionally build the by default enabled input schemas to binaries.
-This saves user's time building those files on first startup.
-
-```sh
-make preset-bin
-```
-
-## License
-
-Code in the `rime/plum` repository is licensed under **LGPLv3**.
-Please refer to the `LICENSE` file in the project root directory.
-
-**Note** that make targets provided by the `Makefile` may include files downloaded by the
-configuration manager. Individual packages can be released under different licenses.
-Please refer to their respective `LICENSE` files.
-The license compatible with all the maintained packages is **GPLv3**.
-
-## Credits
-
-We are grateful to the makers of the following open source projects:
-
-  - [Android Pinyin IME](https://source.android.com/) (Apache 2.0)
-  - [Chewing / 新酷音](http://chewing.im/) (LGPL)
-  - [ibus-table](https://github.com/acevery/ibus-table) (LGPL)
-  - [OpenCC / 開放中文轉換](https://github.com/BYVoid/OpenCC) (Apache 2.0)
-  - [moedict / 萌典](https://www.moedict.tw) (CC0 1.0)
-  - [Rime 翰林院 / Rime Academy](https://github.com/rime-aca) (GPLv3)
-
-Also to the inventors of the following input methods:
-
-  - Cangjie / 倉頡輸入法 by 朱邦復
-  - Array input method / 行列輸入法 by 廖明德
-  - Wubi / 五筆字型 by 王永民
-  - Scj / 快速倉頡 by 麥志洪
-  - Middle Chinese Romanization / 中古漢語拼音 by 古韻
-
-## Contributors
-
-This software is a result of collective effort. It was set up by the following
-people by contributing files, patches and pull-requests. See also the
-[contributors](https://github.com/rime/plum/graphs/contributors) page for a
-list of open-source collaborators.
-
-  - [佛振](https://github.com/lotem)
-  - [Kunki Chou](https://github.com/kunki)
-  - [雪齋](https://github.com/LEOYoon-Tsaw)
-  - [Patrick Tschang](https://github.com/Patricivs)
-  - [Joseph J.C. Tang](https://github.com/jinntrance)
-  - [lxk](http://101reset.com)
-  - [Ye Zhou](https://github.com/zhouye)
-  - Jiehong Ma
-  - StarSasumi
-  - 古韻
-  - 寒寒豆
-  - 四季的風
-  - 上海閒話abc
-  - 吳語越音
+- **Install**: Run the macOS/Linux (`curl ... rime-install | bash`) or Windows PowerShell (`irm ... rime-install.ps1 | iex`) one-liner above to install `rime` into `~/.rime/bin` (or `%USERPROFILE%\.rime\bin`).
+- **Use**: Run `rime list` to browse recipes, `rime install --select --deploy --frontend auto` for the interactive menu, or `rime install :preset --deploy --frontend auto` for the default set.
+- **Catalogs**: Official recipes live in [catalog.toml](catalog.toml); third-party community recipes live in [community.toml](community.toml) with category meta-recipes (`:community`, `:community-chinese`, `:community-shape`, etc.).
+- **Legacy v1 & Packaging**: Existing `rime-install` arguments and `plum_legacy=1` / `use_plum_v1=1` remain supported. Downstream Unix packagers can build shared data with `make && sudo make install` (and optional `make preset-bin`).
+- **License**: Code in `rime/plum` is licensed under **LGPLv3** (see [LICENSE](LICENSE)); the license compatible with all maintained data packages is **GPLv3**.
