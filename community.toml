@@ -53,6 +53,7 @@ dependencies = [
   "xiaobai-simp",
   "handarin",
   "shupin",
+  "combo-pinyin-steno",
 ]
 
 [recipes.community-cantonese]
@@ -61,6 +62,8 @@ description = "粵語輸入方案"
 dependencies = [
   "cantonese",
   "naamning-jyutping",
+  "jyutping",
+  "combo-jyutping",
 ]
 
 [recipes.community-wu]
@@ -126,6 +129,8 @@ dependencies = [
   "zong",
   "moran",
   "radical-pinyin",
+  "sancang",
+  "sancang5",
 ]
 
 [recipes.community-collection]
@@ -218,6 +223,20 @@ provides = [
   "schema:shupin_zigong",
 ]
 
+[recipes.combo-pinyin-steno]
+name = "宮保並擊術"
+source = "lotem/rime-combo-pinyin-steno"
+dependencies = [
+  "luna-pinyin",
+  "essay",
+  "combo-pinyin",
+]
+provides = [
+  "schema:combo_pinyin_steno",
+  "dict:combo_pinyin_steno",
+  "dict:combo_pinyin_steno.briefs",
+]
+
 # ============================================================================
 # 漢語 · 粵語
 # ============================================================================
@@ -233,6 +252,12 @@ provides = [
   "schema:naamning_bingwaa",
   "schema:naamning_bingwaa_ipa",
 ]
+
+[recipes.combo-jyutping]
+name = "宮保粵拼"
+source = "lotem/rime-combo-jyutping"
+dependencies = ["jyutping"]
+provides = ["schema:combo_jyutping"]
 
 # ============================================================================
 # 漢語 · 客語
@@ -424,6 +449,36 @@ source = "mirtlecn/rime-radical-pinyin"
 category = "chinese/shape"
 license = "LGPL-3.0-only"
 provides = ["schema:radical_pinyin"]
+
+[recipes.sancang]
+name = "三碼蒼頡"
+source = "lotem/rime-sancang"
+dependencies = [
+  "luna-pinyin",
+  "pinyin-simp",
+  "essay",
+]
+provides = [
+  "schema:sancang",
+  "schema:sancang_simp",
+  "dict:sancang",
+  "dict:sancang_simp",
+]
+
+[recipes.sancang5]
+name = "三碼倉頡·五代"
+source = "lotem/rime-sancang5"
+dependencies = [
+  "luna-pinyin",
+  "pinyin-simp",
+  "essay",
+]
+provides = [
+  "schema:sancang5",
+  "schema:sancang5_simp",
+  "dict:sancang5",
+  "dict:sancang5_simp",
+]
 
 # ============================================================================
 # 綜合方案集
