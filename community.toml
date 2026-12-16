@@ -185,19 +185,29 @@ dependencies = [
 name = "乙烷拼音"
 source = "lotem/rime-c2h6-pinyin"
 license = "LGPL-3.0-only"
-provides = ["schema:c2h6_pinyin"]
+provides = [
+  "schema:c2h6_pinyin",
+  "dict:c2h6_pinyin",
+]
 
 [recipes.xiaobai-simp]
 name = "小白T9"
 source = "xiaobai9978/rime-xiaobai_simp"
-provides = ["schema:xiaobai_simp"]
+provides = [
+  "schema:xiaobai_simp",
+  "dict:xiaobai",
+]
 
 [recipes.handarin]
 name = "韓官話"
 source = "picado-tv/rime-handarin"
 license = "GPL-3.0-only"
 dependencies = ["luna-pinyin"]
-provides = ["schema:handarin"]
+provides = [
+  "schema:handarin",
+  "dict:handarin",
+  "dict:hanja.stroke",
+]
 
 [recipes.combo-pinyin-steno]
 name = "宮保並擊術"
@@ -223,11 +233,13 @@ source = "lotem/rime-zhung"
 category = "chinese/mandarin"
 provides = [
   "schema:zhung",
-  "schema:zhung_42",
   "schema:zhung_combo",
-  "schema:zhung_combo_transcript",
+  "schema:zhung_pinyin",
   "schema:zhung_stenotype",
-  "schema:zhung_transcript",
+  "schema:zhung_zhuyin",
+  "dict:zhung",
+  "dict:zhung.tuhua",
+  "config:zhuan_pinyin",
 ]
 
 [recipes.shupin]
@@ -243,6 +255,7 @@ provides = [
   "schema:shupin_libin",
   "schema:shupin_tongyin",
   "schema:shupin_zigong",
+  "dict:shupin",
 ]
 
 # ============================================================================
@@ -259,6 +272,12 @@ provides = [
   "schema:naamning_baakwaa_ipa",
   "schema:naamning_bingwaa",
   "schema:naamning_bingwaa_ipa",
+  "dict:naamning_baakwaa",
+  "dict:naamning_baakwaa.infer",
+  "dict:naamning_bingwaa",
+  "dict:naamning_bingwaa.infer",
+  "dict:naamning_jyutping.city",
+  "dict:naamning_jyutping.phrase",
 ]
 
 [recipes.combo-jyutping]
@@ -275,10 +294,6 @@ provides = ["schema:combo_jyutping"]
 name = "客語"
 source = "syndict/hakka"
 category = "chinese/hakka"
-provides = [
-  "schema:hakka",
-  "schema:hakka_meixian",
-]
 
 # ============================================================================
 # 漢語 · 閩語
@@ -296,6 +311,12 @@ provides = [
   "schema:riaupeng",
   "schema:suantau",
   "schema:tenghai",
+  "dict:dieziu",
+  "dict:dioion",
+  "dict:gekion",
+  "dict:riaupeng",
+  "dict:suantau",
+  "dict:tenghai",
 ]
 
 # ============================================================================
@@ -308,10 +329,28 @@ source = "AlfredLouis00/rime-Sautungva"
 category = "chinese/xiang"
 license = "GPL-3.0-only"
 provides = [
+  "schema:saodongwa",
   "schema:sautungva",
   "schema:sautungva_beta",
-  "schema:sautungva_phinin",
   "schema:sautungva_cyrillic",
+  "schema:sautungva_phinin",
+  "schema:sautungva_vuphin",
+  "dict:sautungva",
+  "dict:sautungva_beta",
+  "dict:sautungva_phinin",
+  "dict:stvdzjmow",
+  "dict:stvdztsu",
+  "dict:stvemoji",
+  "dict:stvieuci",
+  "dict:stvpendi",
+  "dict:stvtcyencie",
+  "dict:stvtcyin",
+  "dict:stvtoin",
+  "dict:stvuaikua",
+  "dict:stvxauuang",
+  "dict:tcyennie",
+  "dict:thezy",
+  "config:tongwenfeng_custom_cyrillic.trime",
 ]
 
 # ============================================================================
@@ -322,31 +361,53 @@ provides = [
 name = "東風破"
 source = "lotem/rime-dungfungpuo"
 category = "chinese/old"
-provides = ["schema:dungfungpuo"]
+provides = [
+  "schema:dungfungpuo",
+  "dict:dungfungpuo",
+]
 
 [recipes.nieh-ched]
 name = "爾切羅馬字"
 source = "rime-aca/rime-nieh-ched"
 category = "chinese/old"
-provides = ["schema:njerchet"]
+provides = [
+  "schema:nieh_ched",
+  "schema:njerchet",
+  "dict:nieh_ched",
+  "dict:njerchet",
+]
 
 [recipes.oc-collections]
 name = "上古音方案集"
 source = "Hulenkius/RIME_OC_collections"
 category = "chinese/old"
 provides = [
-  "schema:OC_msoegDK",
-  "schema:OC_msoeg",
   "schema:OC_baxter-sagart",
+  "schema:OC_baxter1992",
+  "schema:OC_jinlixin",
+  "schema:OC_lifanggui",
+  "schema:OC_msoeg",
+  "schema:OC_msoegDK",
+  "schema:OC_nulll",
+  "schema:OC_schuesslerOC",
   "schema:OC_starostinLO",
   "schema:OC_starostinTK",
-  "schema:OC_schuesslerOC",
-  "schema:OC_schuesslerLHC",
-  "schema:OC_zhengzhang",
-  "schema:OC_baxter1992",
   "schema:OC_wangli",
-  "schema:OC_lifanggui",
+  "schema:OC_zhengzhang",
   "schema:OC_zhoufagao",
+  "dict:OC_baxter-sagart",
+  "dict:OC_baxter1992",
+  "dict:OC_jinlixin",
+  "dict:OC_lifanggui",
+  "dict:OC_msoeg",
+  "dict:OC_msoegDK",
+  "dict:OC_nulll",
+  "dict:OC_schuesslerOC",
+  "dict:OC_starostinLO",
+  "dict:OC_starostinTK",
+  "dict:OC_wangli",
+  "dict:OC_zhengzhang",
+  "dict:OC_zhoufagao",
 ]
 
 # ============================================================================
@@ -365,6 +426,12 @@ provides = [
   "schema:wubi86_jidian_pinyin",
   "schema:wubi86_jidian_trad",
   "schema:wubi86_jidian_trad_pinyin",
+  "dict:pinyin_simp",
+  "dict:wubi86_jidian",
+  "dict:wubi86_jidian_extra",
+  "dict:wubi86_jidian_extra_district",
+  "dict:wubi86_jidian_user",
+  "dict:wubi86_jidian_user_hamster",
 ]
 
 [recipes.zhengma]
@@ -372,52 +439,105 @@ name = "鄭碼"
 source = "lotem/rime-zhengma"
 category = "chinese/shape"
 license = "GPL-3.0-only"
-provides = ["schema:zhengma"]
+provides = [
+  "schema:zhengma",
+  "dict:zhengma",
+]
 
 [recipes.wubi98]
 name = "98五筆"
 source = "lotem/rime-wubi98"
 category = "chinese/shape"
-provides = ["schema:wubi98"]
+provides = [
+  "schema:wubi98",
+  "dict:wubi98",
+]
 
 [recipes.linguistic-wubi]
 name = "大字符集五筆"
 source = "lotem/rime-linguistic-wubi"
 category = "chinese/shape"
-provides = ["schema:linguistic_wubi"]
+provides = [
+  "schema:linguistic_wubi",
+  "dict:linguistic_wubi",
+]
 
 [recipes.guhuwubi]
 name = "孤狐五筆"
 source = "lotem/rime-guhuwubi"
 category = "chinese/shape"
-provides = ["schema:guhuwubi"]
+provides = [
+  "schema:guhuwubi",
+  "dict:guhuwubi",
+]
 
 [recipes.jiandao]
 name = "星空鍵道"
 source = "amorphobia/rime-jiandao@release"
 category = "chinese/shape"
-provides = ["schema:jiandao"]
+provides = [
+  "schema:jiandao",
+  "dict:jiandao",
+  "dict:jiandao.base",
+  "dict:jiandao.user",
+  "config:recipe",
+  "opencc:emoji.json",
+  "opencc:s2tg.json",
+]
 
 [recipes.openfly]
 name = "OpenFly"
 source = "amorphobia/openfly"
 category = "chinese/shape"
-provides = ["schema:openfly"]
+provides = [
+  "schema:openfly",
+  "schema:openfly_reverse",
+  "dict:openfly",
+  "dict:openfly.completion",
+  "dict:openfly.fast.symbols",
+  "dict:openfly.off-table",
+  "dict:openfly.primary",
+  "dict:openfly.secondary",
+  "dict:openfly.secondary.short.code",
+  "dict:openfly.secondary.single.word",
+  "dict:openfly.symbols",
+  "dict:openfly.uncommon",
+  "dict:openfly.user",
+  "dict:openfly.user.top",
+  "dict:openfly.web",
+  "dict:openfly.whimsicality",
+  "dict:openfly_reverse",
+  "config:recipe",
+]
 
 [recipes.kmm]
 name = "空明碼"
 source = "miounet/rime-kmm"
 category = "chinese/shape"
 tags = ["chord"]
-provides = ["schema:kongmingma"]
+provides = [
+  "schema:kongmingma",
+  "dict:kongmingma",
+]
 
 [recipes.huma]
 name = "虎碼"
 source = "0ZDragon/rime-huma"
 category = "chinese/shape"
 provides = [
+  "schema:PY_c",
+  "schema:stroke",
   "schema:tiger",
-  "schema:tigress",
+  "dict:PY_c",
+  "dict:stroke",
+  "dict:tiger",
+  "dict:tiger.char",
+  "dict:tiger.extended",
+  "dict:tiger.khitan",
+  "dict:tiger.symbols",
+  "dict:tigress_ci",
+  "dict:tigress_simp_ci",
+  "opencc:hu_cf.json",
 ]
 
 [recipes.zrm]
@@ -425,7 +545,16 @@ name = "自然碼+輔碼"
 source = "bigshans/rime-zrm"
 category = "chinese/shape"
 license = "GPL-3.0-only"
-provides = ["schema:zrm_pinyin"]
+provides = [
+  "schema:zrm_pinyin",
+  "dict:zrm_pinyin",
+  "dict:zrm_pinyin.cn_en",
+  "dict:zrm_pinyin.full",
+  "dict:zrm_pinyin.standard_unique",
+  "dict:zrm_pinyin.standard_utf8_lite",
+  "dict:zrm_pinyin.unique_fm",
+  "dict:zrm_pinyin.utf8-lite",
+]
 
 [recipes.keydo]
 name = "鍵道·我流"
@@ -433,30 +562,29 @@ source = "pingshunhuangalex/rime-keydo"
 category = "chinese/shape"
 tags = ["lua"]
 license = "GPL-3.0-only"
-provides = ["schema:keydo"]
 
 [recipes.zong]
 name = "四角號碼"
 source = "zongxinbo/rime-zong"
 category = "chinese/shape"
-provides = ["schema:sjhm"]
 
 [recipes.moran]
 name = "魔改自然碼"
 source = "ksqsf/rime-moran"
 category = "chinese/shape"
-provides = [
-  "schema:moran",
-  "schema:moran_sentence",
-  "schema:moran_fixed",
-]
 
 [recipes.radical-pinyin]
 name = "部件拆字"
 source = "mirtlecn/rime-radical-pinyin"
 category = "chinese/shape"
 license = "LGPL-3.0-only"
-provides = ["schema:radical_pinyin"]
+provides = [
+  "schema:radical",
+  "schema:radical_pinyin",
+  "dict:radical_flypy",
+  "dict:radical_pinyin",
+  "config:recipe",
+]
 
 [recipes.sancang]
 name = "三碼蒼頡"
@@ -502,11 +630,24 @@ provides = [
   "schema:double_pinyin",
   "schema:double_pinyin_abc",
   "schema:double_pinyin_flypy",
+  "schema:double_pinyin_jiajia",
   "schema:double_pinyin_mspy",
+  "schema:double_pinyin_sogou",
   "schema:double_pinyin_ziguang",
-  "schema:liangfen",
   "schema:melt_eng",
+  "schema:radical_pinyin",
   "schema:rime_ice",
+  "schema:t9",
+  "dict:melt_eng",
+  "dict:radical_pinyin",
+  "dict:rime_ice",
+  "config:default",
+  "config:recipe",
+  "config:squirrel",
+  "config:symbols_caps_v",
+  "config:symbols_v",
+  "config:weasel",
+  "opencc:emoji.json",
 ]
 
 # ============================================================================
@@ -518,7 +659,10 @@ name = "English"
 source = "sdadonkey/rime-english"
 category = "english"
 tags = ["lua"]
-provides = ["schema:english"]
+provides = [
+  "schema:english",
+  "dict:english",
+]
 
 # ============================================================================
 # 日語
@@ -528,7 +672,10 @@ provides = ["schema:english"]
 name = "假名"
 source = "lotem/rime-kana"
 category = "japanese"
-provides = ["schema:kana"]
+provides = [
+  "schema:kana",
+  "dict:kana",
+]
 
 [recipes.kappajp]
 name = "河童五筆"
@@ -537,7 +684,11 @@ category = "japanese"
 license = "MIT"
 provides = [
   "schema:KappaJP",
+  "schema:KappaJP_express",
   "schema:KappaJP_fluency",
+  "dict:KappaJP",
+  "dict:KappaJP_exp_flu",
+]
 ]
 
 # ============================================================================
@@ -550,7 +701,12 @@ source = "picado-tv/rime-hangul"
 category = "korean"
 license = "GPL-3.0-only"
 dependencies = ["handarin"]
-provides = ["schema:hangul"]
+provides = [
+  "schema:hangul",
+  "dict:hangul",
+  "dict:hanja.hangul",
+  "dict:hanja.stroke",
+]
 
 # ============================================================================
 # 其他
@@ -560,4 +716,7 @@ provides = ["schema:hangul"]
 name = "注音文"
 source = "lotem/rime-bopomofo-script"
 category = "other"
-provides = ["schema:bopomofo_script"]
+provides = [
+  "schema:bopomofo_script",
+  "dict:bopomofo_script",
+]
