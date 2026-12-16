@@ -4,6 +4,8 @@
 
 *Rime configuration manager and input schema catalog, powered by [rime-cli](https://github.com/lotem/rime-cli).*
 
+> **文檔導覽**：[配方指南（Wiki）](https://github.com/rime/home/wiki/Recipes) · [官網配方頁（rime.im/recipes）](https://rime.im/recipes/) · [`rime-cli` 格式參考（`formats.md`）](https://github.com/lotem/rime-cli/blob/master/docs/formats.md)
+
 ## 快速上手
 
 無需安裝 Rust 工具鏈，執行以下腳本即可自動從 GitHub Releases 安裝 `rime` 至 `~/.rime/bin`（Windows 爲 `%USERPROFILE%\.rime\bin`）並配置 `PATH`：
@@ -68,6 +70,8 @@ frontend = "auto"
 
 亦可通過 `-c/--catalog` 臨時加載社區名錄（例如 `rime -c rime/plum:community.toml list :community`、`rime -c rime/plum:community.toml install ice --deploy --frontend auto`），或直接引用倉庫子配方（例如 `rime install rime/plum:extra --deploy`）。
 
+啓用方案、管理個人 `recipe.toml` 與發佈配方包請見 [配方指南](https://github.com/rime/home/wiki/Recipes)；完整 TOML 欄位規格見 [`rime-cli` 格式參考](https://github.com/lotem/rime-cli/blob/master/docs/formats.md)。
+
 ### 官方配方一覽
 
 | 分類 | 配方（℞） |
@@ -104,5 +108,6 @@ frontend = "auto"
 - **Install**: Run the macOS/Linux (`curl ... rime-install | bash`) or Windows PowerShell (`irm ... rime-install.ps1 | iex`) one-liner above to install `rime` into `~/.rime/bin` (or `%USERPROFILE%\.rime\bin`).
 - **Use**: Run `rime list` to browse recipes, `rime install --select --deploy --frontend auto` for the interactive menu, or `rime install :preset --deploy --frontend auto` for the default set.
 - **Catalogs**: Official recipes live in [catalog.toml](catalog.toml); third-party community recipes live in [community.toml](community.toml) with category meta-recipes (`:community`, `:community-chinese`, `:community-shape`, etc.).
+- **Docs**: [Recipes Wiki](https://github.com/rime/home/wiki/Recipes) (enabling schemas, personal `recipe.toml`, publishing packages), [rime.im/recipes](https://rime.im/recipes/) (official showcase), and [`rime-cli` Format Reference (`formats.md`)](https://github.com/lotem/rime-cli/blob/master/docs/formats.md) (TOML specifications).
 - **Legacy v1 & Packaging**: Existing `rime-install` arguments and `plum_legacy=1` / `use_plum_v1=1` remain supported. Downstream Unix packagers can build shared data with `make && sudo make install` (and optional `make preset-bin`).
 - **License**: Code in `rime/plum` is licensed under **LGPLv3** (see [LICENSE](LICENSE)); the license compatible with all maintained data packages is **GPLv3**.
