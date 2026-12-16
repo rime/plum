@@ -689,6 +689,14 @@ provides = [
   "dict:KappaJP",
   "dict:KappaJP_exp_flu",
 ]
+
+[recipes.jap-poly]
+name = "poly日文"
+source = "biopolyhedron/rime-jap-poly"
+dependencies = ["middle-chinese"]
+provides = [
+  "schema:jap_poly",
+  "dict:jap_poly",
 ]
 
 # ============================================================================
@@ -720,3 +728,149 @@ provides = [
   "schema:bopomofo_script",
   "dict:bopomofo_script",
 ]
+
+[recipes.arabic]
+name = "阿拉伯字母國際"
+source = "biopolyhedron/rime-arabic"
+provides = [
+  "schema:arabic",
+  "schema:arabic_zhihu",
+  "dict:arabic",
+  "dict:arabic_zhihu",
+]
+
+[recipes.burmese]
+name = "緬甸文"
+source = "biopolyhedron/rime-burmese"
+provides = [
+  "schema:burmese",
+  "dict:burmese",
+]
+
+[recipes.devanagari]
+name = "天城體梵文"
+source = "biopolyhedron/rime-devanagari"
+provides = [
+  "schema:devanagari",
+  "dict:devanagari",
+]
+
+[recipes.greek]
+name = "希臘文"
+source = "biopolyhedron/rime-greek"
+provides = [
+  "schema:greek",
+  "dict:greek",
+]
+
+[recipes.hebrew]
+name = "希伯來轉寫輸入"
+source = "biopolyhedron/rime-hebrew"
+provides = [
+  "schema:hebrew",
+  "dict:hebrew",
+]
+
+[recipes.hieroglyph-mdc]
+name = "埃及聖書體MdC"
+source = "biopolyhedron/rime-hieroglyph-mdc"
+provides = [
+  "schema:hieroglyph_mdc",
+  "dict:hieroglyph_mdc",
+]
+
+[recipes.kartuli]
+source = "biopolyhedron/rime-kartuli"
+provides = [
+  "schema:kartuli",
+  "dict:kartuli",
+]
+
+[recipes.kyril-international]
+name = "基利爾字母混合輸入"
+source = "biopolyhedron/rime-kyril-international"
+provides = [
+  "schema:kyril_international",
+  "dict:kyril_international",
+]
+
+[recipes.latin-international]
+name = "拉丁字母混合輸入"
+source = "biopolyhedron/rime-latin-international"
+provides = [
+  "schema:latin_international",
+  "dict:latin_international",
+]
+
+[recipes.manju]
+name = "滿語轉寫輸入"
+source = "biopolyhedron/rime-manju"
+provides = [
+  "schema:manju",
+  "dict:manju",
+]
+
+[recipes.manju-alikali]
+name = "滿語阿禮嘎禮轉寫輸入"
+source = "biopolyhedron/rime-manju-alikali"
+provides = [
+  "schema:manju_alikali",
+  "schema:manju_alikali_new",
+  "dict:manju_alikali",
+  "dict:manju_alikali_new",
+]
+
+[recipes.mongol]
+name = "蒙古文"
+source = "biopolyhedron/rime-mongol"
+provides = [
+  "schema:mongol",
+  "dict:mongol",
+]
+
+[recipes.siddham]
+name = "悉曇體梵文"
+source = "biopolyhedron/rime-siddham"
+provides = [
+  "schema:siddham",
+  "dict:siddham",
+]
+
+[recipes.syriac]
+name = "敘利亞字母"
+source = "biopolyhedron/rime-syriac"
+provides = [
+  "schema:syriac",
+  "dict:syriac",
+]
+
+[recipes.tangut-poly4]
+name = "西夏文𗼇【Poly四角】"
+source = "biopolyhedron/rime-tangut-poly4"
+provides = [
+  "schema:tangut_poly4",
+  "dict:tangut_poly4",
+]
+
+[recipes.thai-stupid]
+name = "泰文笨"
+source = "biopolyhedron/rime-thai-stupid"
+provides = [
+  "schema:thai_stupid",
+  "dict:thai_stupid",
+]
+
+[recipes.tibetan]
+name = "藏文"
+source = "biopolyhedron/rime-tibetan"
+provides = [
+  "schema:tibetan",
+  "schema:tibetan_lely",
+  "dict:tibetan",
+  "dict:tibetan_lely",
+]
+
+[recipes.uyghur]
+name = "維吾爾語阿拉伯字母"
+source = "biopolyhedron/rime-uyghur"
+provides = ["schema:uyghur"]
