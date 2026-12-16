@@ -110,6 +110,7 @@ dependencies = [
   "dungfungpuo",
   "nieh-ched",
   "oc-collections",
+  "ngraax",
 ]
 
 [recipes.community-shape]
@@ -408,6 +409,25 @@ provides = [
   "dict:OC_wangli",
   "dict:OC_zhengzhang",
   "dict:OC_zhoufagao",
+]
+
+[recipes.ngraax]
+name = "雅言上古漢語"
+source = "JykGuum/Ngraax-Old-Chinese"
+category = "chinese/old"
+provides = [
+  "schema:yayan",
+  "schema:yayan_en",
+  "schema:yayan_flypy",
+  "schema:yayan_intl",
+  "schema:yayan_intl_note",
+  "schema:yayan_note",
+  "schema:yayan_pinyin",
+  "dict:yayan",
+  "dict:yayan_en",
+  "dict:yayan_intl_note",
+  "dict:yayan_note",
+  "dict:yayan_pinyin",
 ]
 
 # ============================================================================
