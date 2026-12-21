@@ -125,7 +125,7 @@ function Install-RimeCli {
 
 function Add-BinDirToPath {
     $normBin = $BinDir.TrimEnd('\')
-    $sessionParts = ($env:Path -split ';') | Where-Object { $_ -ne '' }
+    $sessionParts = @(($env:Path -split ';') | Where-Object { $_ -ne '' })
     if (-not ($sessionParts | Where-Object { $_.TrimEnd('\') -ieq $normBin })) {
         $env:Path = "$BinDir;$env:Path"
     }
@@ -137,7 +137,7 @@ function Add-BinDirToPath {
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
     $parts = @()
     if ($userPath) {
-        $parts = ($userPath -split ';') | Where-Object { $_ -ne '' }
+        $parts = @(($userPath -split ';') | Where-Object { $_ -ne '' })
     }
     if (-not ($parts | Where-Object { $_.TrimEnd('\') -ieq $normBin })) {
         $newPath = (($parts + $BinDir) -join ';')
@@ -207,7 +207,7 @@ function Ensure-RimeInstalled {
     }
     Ensure-RimeMinVersion
     $normBin = $BinDir.TrimEnd('\')
-    $sessionParts = ($env:Path -split ';') | Where-Object { $_ -ne '' }
+    $sessionParts = @(($env:Path -split ';') | Where-Object { $_ -ne '' })
     if (-not ($sessionParts | Where-Object { $_.TrimEnd('\') -ieq $normBin })) {
         $env:Path = "$BinDir;$env:Path"
     }

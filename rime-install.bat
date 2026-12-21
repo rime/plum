@@ -154,7 +154,7 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "  Copy-Item -Force -Recurse -Path (Join-Path $ext '*') -Destination $binDir;" ^
   "  $v = & $exe --version 2>&1; Write-Host ('[plum] Installed '+$v+' to '+$exe);" ^
   "  if ($env:RIME_NO_MODIFY_PATH -ne '1') {" ^
-  "    $cur=[Environment]::GetEnvironmentVariable('Path','User'); $parts=@(); if ($cur) { $parts=$cur -split ';' | Where-Object { $_ -ne '' } };" ^
+  "    $cur=[Environment]::GetEnvironmentVariable('Path','User'); $parts=@(); if ($cur) { $parts=@($cur -split ';' | Where-Object { $_ -ne '' }) };" ^
   "    if (-not ($parts | Where-Object { $_.TrimEnd('\') -ieq $binDir.TrimEnd('\') })) {" ^
   "      [Environment]::SetEnvironmentVariable('Path',(($parts+$binDir) -join ';'),'User');" ^
   "      Write-Host ('[plum] Added '+$binDir+' to User PATH.')" ^

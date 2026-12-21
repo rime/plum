@@ -315,7 +315,7 @@ ensure_path_configured() {
             \$bin = '${win_bin}';
             \$cur = [Environment]::GetEnvironmentVariable('Path', 'User');
             \$parts = @();
-            if (\$cur) { \$parts = \$cur -split ';' | Where-Object { \$_ -ne '' } }
+            if (\$cur) { \$parts = @(\$cur -split ';' | Where-Object { \$_ -ne '' }) }
             if (-not (\$parts | Where-Object { \$_.TrimEnd('\\') -ieq \$bin.TrimEnd('\\') })) {
                 [Environment]::SetEnvironmentVariable('Path', ((\$parts + \$bin) -join ';'), 'User');
             }
