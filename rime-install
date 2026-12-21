@@ -77,8 +77,11 @@ detect_platform() {
                 x86_64 | amd64)
                     PLATFORM_ASSET="rime-cli-Linux.tar.gz"
                     ;;
+                aarch64 | arm64)
+                    PLATFORM_ASSET="rime-cli-Linux-aarch64.tar.gz"
+                    ;;
                 *)
-                    log_err "Prebuilt Linux release currently supports x86_64; detected '${arch}'."
+                    log_err "Prebuilt Linux release supports x86_64 and aarch64; detected '${arch}'."
                     log_err "Build from source with Rust instead: cargo install rime-cli"
                     exit 1
                     ;;
@@ -233,7 +236,7 @@ install_rime_cli() {
         if [[ "${PLATFORM_OS}" == "Linux" ]]; then
             log_warn "Linux prebuilt binary links dynamically against system librime."
             log_warn "Install librime via your package manager, e.g.:"
-            log_warn "  Debian/Ubuntu: sudo apt install librime1"
+            log_warn "  Debian/Ubuntu: sudo apt install librime1t64 (or librime1 on older releases)"
             log_warn "  Arch Linux:    sudo pacman -S librime"
             log_warn "  Fedora:        sudo dnf install librime"
         fi
