@@ -293,8 +293,15 @@ provides = ["schema:combo_jyutping"]
 
 [recipes.hakka]
 name = "客語"
-source = "syndict/hakka"
+source = "syndict/rime-hakka"
 category = "chinese/hakka"
+provides = [
+  "schema:meihui_hakka",
+  "dict:meihui_hakka",
+  "dict:meihui_hakka_auto",
+  "dict:meihui_hakka_huiyang",
+  "dict:meihui_hakka_meizhou",
+]
 
 # ============================================================================
 # 漢語 · 閩語
