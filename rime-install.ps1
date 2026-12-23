@@ -37,36 +37,10 @@ function Get-ReleaseAssetUrl([string]$Asset) {
     return "https://github.com/$Repo/releases/download/$Version/$Asset"
 }
 
-function Find-7Zip {
-    $cmd = Get-Command '7z.exe' -ErrorAction SilentlyContinue
-    if ($cmd) { return $cmd.Source }
-    $candidates = @(
-        (Join-Path $env:ProgramFiles '7-Zip\7z.exe'),
-        (Join-Path ${env:ProgramFiles(x86)} '7-Zip\7z.exe')
-    )
-    foreach ($path in $candidates) {
-        if ($path -and (Test-Path $path)) { return $path }
-    }
-    return $null
-}
-
 function Expand-RimeArchive([string]$ArchivePath, [string]$DestinationDir) {
     if ($ArchivePath -like '*.zip') {
         Expand-Archive -Force -Path $ArchivePath -DestinationPath $DestinationDir
         return
-    }
-    if ($ArchivePath -like '*.7z') {
-        $sevenZip = Find-7Zip
-        if ($sevenZip) {
-            & $sevenZip x -y "-o$DestinationDir" $ArchivePath | Out-Null
-            if ($LASTEXITCODE -eq 0) { return }
-        }
-        $tar = Get-Command 'tar.exe' -ErrorAction SilentlyContinue
-        if ($tar) {
-            & $tar.Source -xf $ArchivePath -C $DestinationDir 2>$null
-            if ($LASTEXITCODE -eq 0) { return }
-        }
-        throw "Unable to extract '$ArchivePath'. Install 7-Zip or use a release providing rime-cli-Windows.zip."
     }
     throw "Unsupported archive format: $ArchivePath"
 }
@@ -82,21 +56,14 @@ function Install-RimeCli {
             $archivePath = $env:RIME_CLI_ARCHIVE
             Write-PlumInfo "Installing rime-cli from local archive: $archivePath"
         } else {
-            $primary = if ($env:RIME_CLI_ASSET) { $env:RIME_CLI_ASSET } else { 'rime-cli-Windows.zip' }
-            $fallback = if ($env:RIME_CLI_ASSET) { $null } else { 'rime-cli-Windows.7z' }
-            $primaryUrl = Get-ReleaseAssetUrl $primary
-            $archivePath = Join-Path $tmpDir $primary
-            Write-PlumInfo "Downloading $primary ($Repo @ $Version) ..."
+            $asset = if ($env:RIME_CLI_ASSET) { $env:RIME_CLI_ASSET } else { 'rime-cli-Windows.zip' }
+            $assetUrl = Get-ReleaseAssetUrl $asset
+            $archivePath = Join-Path $tmpDir $asset
+            Write-PlumInfo "Downloading $asset ($Repo @ $Version) ..."
             try {
-                Invoke-WebRequest -UseBasicParsing -Uri $primaryUrl -OutFile $archivePath
+                Invoke-WebRequest -UseBasicParsing -Uri $assetUrl -OutFile $archivePath
             } catch {
-                if (-not $fallback) {
-                    throw "Failed to download $primaryUrl : $($_.Exception.Message)"
-                }
-                Write-PlumWarn "Asset $primary unavailable; falling back to $fallback ..."
-                $fallbackUrl = Get-ReleaseAssetUrl $fallback
-                $archivePath = Join-Path $tmpDir $fallback
-                Invoke-WebRequest -UseBasicParsing -Uri $fallbackUrl -OutFile $archivePath
+                throw "Failed to download $assetUrl : $($_.Exception.Message)"
             }
         }
 

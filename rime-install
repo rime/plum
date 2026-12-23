@@ -54,7 +54,6 @@ detect_platform() {
 
     PLATFORM_OS=""
     PLATFORM_ASSET=""
-    PLATFORM_FALLBACK_ASSET=""
     PLATFORM_BIN="rime"
 
     case "${os}" in
@@ -90,7 +89,6 @@ detect_platform() {
         MINGW* | MSYS* | CYGWIN*)
             PLATFORM_OS="Windows"
             PLATFORM_ASSET="rime-cli-Windows.zip"
-            PLATFORM_FALLBACK_ASSET="rime-cli-Windows.7z"
             PLATFORM_BIN="rime.exe"
             ;;
         *)
@@ -101,7 +99,6 @@ detect_platform() {
 
     if [[ -n "${RIME_CLI_ASSET:-}" ]]; then
         PLATFORM_ASSET="${RIME_CLI_ASSET}"
-        PLATFORM_FALLBACK_ASSET=""
     fi
 }
 
@@ -150,16 +147,6 @@ extract_archive() {
                 exit 1
             fi
             ;;
-        *.7z)
-            if command -v 7z >/dev/null 2>&1; then
-                7z x -y "-o${dest}" "${archive}" >/dev/null
-            elif command -v tar >/dev/null 2>&1 && tar -xf "${archive}" -C "${dest}" 2>/dev/null; then
-                :
-            else
-                log_err "Unable to extract 7z archive: ${archive} (install 7-Zip or use a release with .zip)"
-                exit 1
-            fi
-            ;;
         *)
             log_err "Unknown archive format: ${archive}"
             exit 1
@@ -185,17 +172,7 @@ install_rime_cli() {
         url="$(release_asset_url "${PLATFORM_ASSET}")"
         archive_path="${tmp_dir}/${PLATFORM_ASSET}"
         log_info "Downloading ${PLATFORM_ASSET} (${RIME_CLI_REPO} @ ${RIME_CLI_VERSION}) ..."
-        if download_file "${url}" "${archive_path}"; then
-            :
-        elif [[ -n "${PLATFORM_FALLBACK_ASSET}" ]]; then
-            log_warn "Asset ${PLATFORM_ASSET} unavailable; falling back to ${PLATFORM_FALLBACK_ASSET} ..."
-            url="$(release_asset_url "${PLATFORM_FALLBACK_ASSET}")"
-            archive_path="${tmp_dir}/${PLATFORM_FALLBACK_ASSET}"
-            if ! download_file "${url}" "${archive_path}"; then
-                log_err "Failed to download ${url}"
-                exit 1
-            fi
-        else
+        if ! download_file "${url}" "${archive_path}"; then
             log_err "Failed to download ${url}"
             exit 1
         fi

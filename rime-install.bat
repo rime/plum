@@ -140,16 +140,10 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command ^
   "  if ($env:RIME_CLI_ARCHIVE) { $arc=$env:RIME_CLI_ARCHIVE } else {" ^
   "    $base = if ($ver -eq 'latest') { 'https://github.com/'+$repo+'/releases/latest/download/' } else { 'https://github.com/'+$repo+'/releases/download/'+$ver+'/' };" ^
   "    $arc=Join-Path $tmp 'rime-cli-Windows.zip'; Write-Host ('[plum] Downloading rime-cli-Windows.zip ('+$repo+' @ '+$ver+') ...');" ^
-  "    try { Invoke-WebRequest -UseBasicParsing -Uri ($base+'rime-cli-Windows.zip') -OutFile $arc }" ^
-  "    catch { Write-Warning '[plum] rime-cli-Windows.zip unavailable; falling back to rime-cli-Windows.7z ...'; $arc=Join-Path $tmp 'rime-cli-Windows.7z'; Invoke-WebRequest -UseBasicParsing -Uri ($base+'rime-cli-Windows.7z') -OutFile $arc }" ^
+  "    Invoke-WebRequest -UseBasicParsing -Uri ($base+'rime-cli-Windows.zip') -OutFile $arc" ^
   "  };" ^
-  "  if ($arc -like '*.zip') { Expand-Archive -Force -Path $arc -DestinationPath $ext }" ^
-  "  else {" ^
-  "    $z = (Get-Command 7z.exe -ErrorAction SilentlyContinue).Source;" ^
-  "    if (-not $z -and (Test-Path (Join-Path $env:ProgramFiles '7-Zip\7z.exe'))) { $z = Join-Path $env:ProgramFiles '7-Zip\7z.exe' };" ^
-  "    if ($z) { & $z x -y ('-o'+$ext) $arc | Out-Null } else { tar.exe -xf $arc -C $ext };" ^
-  "    if ($LASTEXITCODE -ne 0) { throw 'Failed to extract '+$arc }" ^
-  "  };" ^
+  "  if ($arc -notlike '*.zip') { throw ('Unsupported archive format: '+$arc) };" ^
+  "  Expand-Archive -Force -Path $arc -DestinationPath $ext;" ^
   "  New-Item -ItemType Directory -Force -Path $binDir | Out-Null;" ^
   "  Copy-Item -Force -Recurse -Path (Join-Path $ext '*') -Destination $binDir;" ^
   "  $v = & $exe --version 2>&1; Write-Host ('[plum] Installed '+$v+' to '+$exe);" ^
