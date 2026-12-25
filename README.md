@@ -103,7 +103,7 @@ frontend = "auto"
 
 ## English Overview
 
-**/plum/ 2.0** installs and manages Rime input schemata via [rime-cli](https://github.com/lotem/rime-cli) (`rime-plum`), handling recipe catalog resolution, dependency planning, offline `librime` compilation, and cross-platform frontend deployment.
+**/plum/ 2.0** installs and manages Rime input schemas via [rime-cli](https://github.com/lotem/rime-cli) (`rime-plum`), handling recipe catalog resolution, dependency planning, offline `librime` compilation, and cross-platform frontend deployment.
 
 - **Install**: Run the macOS/Linux (`curl ... rime-install | bash`) or Windows PowerShell (`irm ... rime-install.ps1 | iex`) one-liner above to install `rime` into `~/.rime/bin` (or `%USERPROFILE%\.rime\bin`).
 - **Use**: Run `rime list` to browse recipes, `rime install --select --deploy --frontend auto` for the interactive menu, or `rime install :preset --deploy --frontend auto` for the default set.
